@@ -19,10 +19,12 @@ export function InteractiveBio({ copy = COPY }: { copy?: BioFrameCopy }) {
   // The overlay is fixed to the window, so it would show over the other tabs; the session keeps running.
   const active = usePanelActive();
 
+  // Nothing here can be selected, and a long press opens no menu: the words are pressed and ⊕ is dragged, and
+  // in iOS a long press on them otherwise falls through to selecting the whole page.
   return (
     <section
       aria-label={copy.section}
-      className="relative grid min-w-0 grid-rows-[auto_1fr] overflow-x-clip text-[clamp(16px,1.4vw,18px)] [-webkit-tap-highlight-color:transparent]"
+      className="relative grid min-w-0 grid-rows-[auto_1fr] overflow-x-clip text-[clamp(16px,1.4vw,18px)] select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"
     >
       <BioHeading hints={copy.hints} status={copy.status} resetLabel={copy.reset} onReset={() => session.reset()} />
       <BioCanvas session={session} />

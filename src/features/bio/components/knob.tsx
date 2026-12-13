@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 import { cn } from "@/lib/utils";
 
 import { COPY } from "../constants";
@@ -17,12 +19,28 @@ const COMET = [1, 0.65, 0.42, 0.26, 0.15, 0.07];
 export function Knob({ session }: { session: BioSession }) {
   const snapshot = useSnapshot(session, (s) => s);
   const controls = useKnobControls(session);
+  const button = useRef<HTMLButtonElement>(null);
   const { state, view } = snapshot;
+
+  // A finger resting on ⊕ for half a second makes iOS start selecting text: its magnifier follows the drag,
+  // and once the finger lifts the whole page is selected. Taking the touch's own default from its start
+  // stops that; the drag and the hold run on pointer events, which still come. It must be a listener of its
+  // own: React's onTouchStart is passive and cannot.
+  useEffect(() => {
+    const knob = button.current;
+    if (!knob) return;
+    const keep = (event: TouchEvent) => {
+      if (event.cancelable) event.preventDefault();
+    };
+    knob.addEventListener("touchstart", keep, { passive: false });
+    return () => knob.removeEventListener("touchstart", keep);
+  }, []);
   const point = knobPoint(snapshot);
   const count = state.words.length;
 
   return (
     <button
+      ref={button}
       type="button"
       role="slider"
       aria-label={COPY.knob}
