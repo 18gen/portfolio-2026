@@ -10,9 +10,18 @@ export const SWIPE = {
   flick: 24,
   /** Share of the finger's movement the panel follows where there is no tab that way. */
   edge: 0.25,
-  /** How much fainter the panel is when moved by its full width. */
-  fade: 0.4,
 } as const;
+
+/** The curve the panels and the tab row finish a swipe on once the finger lets go: quick at first, as the finger was. */
+export const SETTLE_EASE = "cubic-bezier(0.33, 1, 0.68, 1)";
+
+/**
+ * How long (ms) the panels and the tab row take to finish a swipe, given the share of the way between two
+ * tabs still to go: 200ms for a short way, up to 420ms for the whole of it.
+ */
+export function settleTime(remaining: number): number {
+  return Math.round(Math.min(Math.max(200 + 260 * remaining, 200), 420));
+}
 
 /** Which way a touch is going, once it has moved far enough to tell: sideways, up or down, or not yet. */
 export function axisOf(dx: number, dy: number): "x" | "y" | null {

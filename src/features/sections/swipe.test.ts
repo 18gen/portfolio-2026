@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { axisOf, followOffset, swipeTarget } from "./swipe";
+import { axisOf, followOffset, settleTime, swipeTarget } from "./swipe";
 
 describe("axisOf", () => {
   it("waits until the finger has moved 10px", () => {
@@ -56,5 +56,18 @@ describe("swipeTarget", () => {
 
   it("does nothing for no movement", () => {
     expect(swipeTarget({ ...base, dx: 0, velocity: 0 })).toBeNull();
+  });
+});
+
+describe("settleTime", () => {
+  it("is longer the farther the panels still have to go", () => {
+    expect(settleTime(0.25)).toBe(265);
+    expect(settleTime(0.7)).toBe(382);
+  });
+
+  it("stays between 200ms and 420ms", () => {
+    expect(settleTime(0)).toBe(200);
+    expect(settleTime(1)).toBe(420);
+    expect(settleTime(3)).toBe(420);
   });
 });

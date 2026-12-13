@@ -7,6 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 import { PanelActive } from "../panel-active";
+import { SETTLE_EASE } from "../swipe";
+import { rowAt, type TabSizes } from "../tab-row";
 import { usePanelSwipe } from "../use-panel-swipe";
 
 export interface Section {
@@ -25,9 +27,10 @@ const TAB_BOX = "flex h-9 flex-none items-center text-[length:calc(15px*var(--ph
 
 /**
  * The tabs open and close, and the pill and ghost move, on this one curve and length, so the pill and the
- * tab it lands on keep the same edges, and a label's right edge rides its tab's.
+ * tab it lands on keep the same edges, and a label's right edge rides its tab's. When a swipe lets go they
+ * finish on the panels' time and curve instead (--tab-time, --tab-ease).
  */
-const TAB_MOTION = "duration-380 ease-tab motion-reduce:transition-none";
+const TAB_MOTION = "duration-[var(--tab-time,380ms)] ease-[var(--tab-ease,var(--ease-tab))] motion-reduce:transition-none";
 
 /** Under the stuck tab row, a black band this tall opens above the fade, so the panels keep their distance. */
 const BAND_MAX = 12;
@@ -54,17 +57,35 @@ interface Ghost {
  * its end shows first. The box reaches 12px back under the icon and fades in over that stretch, so
  * the letters melt into the icon instead of being cut off; at rest the stretch is empty. The label
  * brightens on the way out and dims on the way back.
+ * How open a tab is (--opened, 0 to 1) and how much of its label shows (--shown) are its own unless a swipe
+ * is dragging the row: then the row sets them for every tab (--scrub-o-N, --scrub-w-N). A `still` face, one
+ * that is measured, keeps its own.
  */
-function TabFace({ icon, label, index, selected }: { icon: ReactNode; label: string; index: number; selected: boolean }) {
+function TabFace({
+  icon,
+  label,
+  index,
+  selected,
+  still = false,
+}: {
+  icon: ReactNode;
+  label: string;
+  index: number;
+  selected: boolean;
+  still?: boolean;
+}) {
+  const opened = selected ? "1" : "0";
+  const shown = selected ? "var(--open)" : "0px";
+  const share = { "--opened": still ? opened : `var(--scrub-o-${index}, ${opened})` } as CSSProperties;
   return (
     <>
       {/* Alone, 16px between margins as tall as the row: a square. Beside its label, a 6px gap to it instead. */}
       <span
         className={cn(
-          "ml-2.5 flex flex-none transition-[margin] sm:hidden [&_svg]:size-4",
+          "mr-[calc(var(--spacing)*(2.5_-_var(--opened)))] ml-2.5 flex flex-none transition-[margin] sm:hidden [&_svg]:size-4",
           TAB_MOTION,
-          selected ? "mr-1.5" : "mr-2.5",
         )}
+        style={share}
       >
         {icon}
       </span>
@@ -73,18 +94,23 @@ function TabFace({ icon, label, index, selected }: { icon: ReactNode; label: str
           so the tab is as wide as without it. */}
       <span
         className={cn(
-          "flex w-(--open) flex-none justify-end overflow-hidden transition-[width]",
+          "flex w-(--open) flex-none justify-end overflow-hidden transition-[width] max-sm:w-(--shown)",
           "max-sm:-ml-3 max-sm:box-content max-sm:pl-3 max-sm:[mask-image:linear-gradient(to_right,transparent,#000_calc(var(--spacing)*3))]",
           TAB_MOTION,
-          !selected && "max-sm:w-0",
         )}
-        style={{ "--open": `var(--label-${index}, max-content)` } as CSSProperties}
+        style={
+          {
+            ...share,
+            "--open": `var(--label-${index}, max-content)`,
+            "--shown": still ? shown : `var(--scrub-w-${index}, ${shown})`,
+          } as CSSProperties
+        }
       >
         <span
           data-label
           className={cn(
-            "w-max flex-none pr-3 motion-reduce:transition-none sm:px-[15px]",
-            selected ? "[transition:opacity_220ms_ease]" : "max-sm:opacity-0 [transition:opacity_300ms_ease]",
+            "w-max flex-none pr-3 motion-reduce:transition-none max-sm:opacity-(--opened) sm:px-[15px]",
+            selected ? "[transition:opacity_220ms_ease]" : "[transition:opacity_300ms_ease]",
           )}
         >
           {label}
@@ -92,6 +118,19 @@ function TabFace({ icon, label, index, selected }: { icon: ReactNode; label: str
       </span>
     </>
   );
+}
+
+/** Each tab's width closed and open, and its label's, from the copy of the row holding both of each (in pairs). */
+function measureSizes(list: HTMLElement, sizes: HTMLElement): TabSizes {
+  const boxes = Array.from(sizes.children);
+  const width = (box: Element | undefined | null) => box?.getBoundingClientRect().width ?? 0;
+  const pairs = boxes.filter((_, at) => at % 2 === 0).map((closed, tab) => ({ closed, open: boxes[tab * 2 + 1] }));
+  return {
+    closed: pairs.map((pair) => width(pair.closed)),
+    open: pairs.map((pair) => width(pair.open)),
+    label: pairs.map((pair) => width(pair.open?.querySelector("[data-label]"))),
+    gap: Number.parseFloat(getComputedStyle(list).columnGap) || 0,
+  };
 }
 
 /**
@@ -127,7 +166,9 @@ function placeMarks(list: HTMLElement, settled: HTMLElement, ghost: HTMLElement 
  * A faint ghost follows the pointer.
  * Every panel is rendered on the server and kept mounted, so their text is in the page's HTML.
  * The tab row sticks at --tabs-top as the page scrolls (under the name strip below lg); the panels pass
- * under it and fade out. On a touch screen the panels can also be swiped sideways to the next tab.
+ * under it and fade out. On a touch screen the panels can also be swiped sideways to the next tab, side by
+ * side like pages, and the tab row follows the finger as they move: the pill as far along, each label as
+ * far open (rowAt).
  * On a phone the row is shown larger like the profile above it (phone-zoom); the panels are not.
  */
 export function SectionTabs({
@@ -149,7 +190,11 @@ export function SectionTabs({
   const panels = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const settled = useRef<HTMLSpanElement>(null);
+  const sizes = useRef<HTMLSpanElement>(null);
   const ghostMark = useRef<HTMLSpanElement>(null);
+  /** The row's sizes while a swipe drags it, measured as it begins. */
+  const scrub = useRef<TabSizes | null>(null);
+  const ownMotion = useRef(0);
 
   // Past the top of the panels, a new tab would open part-way down (or on blank space if it is
   // shorter): bring its start back up under the stuck tab row.
@@ -182,16 +227,57 @@ export function SectionTabs({
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => () => window.clearTimeout(ownMotion.current), []);
+
+  // The row as far along as the panels a swipe is dragging, its transitions off meanwhile (data-scrub).
+  const followSwipe = (position: number) => {
+    const row = list.current;
+    if (!row || !sizes.current) return;
+    if (!scrub.current) {
+      scrub.current = measureSizes(row, sizes.current);
+      row.setAttribute("data-scrub", "");
+    }
+    const shape = rowAt(position, scrub.current);
+    shape.open.forEach((share, tab) => {
+      row.style.setProperty(`--scrub-o-${tab}`, `${share}`);
+      row.style.setProperty(`--scrub-w-${tab}`, `${shape.label[tab] ?? 0}px`);
+    });
+    row.style.setProperty("--pill-left", `${shape.pill.left}px`);
+    row.style.setProperty("--pill-width", `${shape.pill.width}px`);
+  };
+
+  // The finger let go: the row finishes with the panels, in their time and on their curve, then has its own back.
+  const letGo = (time: number) => {
+    const row = list.current;
+    if (!row) return;
+    row.style.setProperty("--tab-time", `${time}ms`);
+    row.style.setProperty("--tab-ease", SETTLE_EASE);
+    window.clearTimeout(ownMotion.current);
+    ownMotion.current = window.setTimeout(() => {
+      row.style.removeProperty("--tab-time");
+      row.style.removeProperty("--tab-ease");
+    }, time + 40);
+    scrub.current = null;
+    row.removeAttribute("data-scrub");
+    sections.forEach((_, tab) => {
+      row.style.removeProperty(`--scrub-o-${tab}`);
+      row.style.removeProperty(`--scrub-w-${tab}`);
+    });
+    // Back to the open tab; when the swipe changes tab, the layout effect sends the pill on as that renders.
+    if (settled.current) placeMarks(row, settled.current, ghostMark.current);
+  };
+
   const index = Math.max(0, sections.findIndex((section) => section.id === value));
   const swipe = usePanelSwipe({
     panels,
     index,
     count: sections.length,
-    onSwipe: (next, direction) => {
+    depth: () => (root.current && bar.current && panels.current ? depthUnder(root.current, bar.current, panels.current) : 0),
+    onFollow: followSwipe,
+    onLetGo: letGo,
+    onSwipe: (next) => {
       const section = sections[next];
       if (!section) return;
-      // Read by the panels: the new one comes in from the side the finger left, not from below.
-      root.current?.setAttribute("data-swipe", direction < 0 ? "next" : "prev");
       select(section.id);
       showPanelStart();
     },
@@ -231,7 +317,6 @@ export function SectionTabs({
       onValueChange={(next) => {
         if (typeof next !== "string") return;
         // A tap or a key: the panels move as usual, whatever a swipe last left on them.
-        root.current?.removeAttribute("data-swipe");
         swipe.handBack(index);
         swipe.handBack(sections.findIndex((section) => section.id === next));
         select(next);
@@ -263,7 +348,7 @@ export function SectionTabs({
             aria-label={label}
             activateOnFocus
             onPointerLeave={() => setGhost((last) => last && { ...last, shown: false })}
-            className="relative gap-0.5 rounded-lg bg-white/6 p-0 group-data-horizontal/tabs:h-9 lg:group-data-horizontal/tabs:h-[34px]"
+            className="relative gap-0.5 rounded-lg bg-white/6 p-0 group-data-horizontal/tabs:h-9 lg:group-data-horizontal/tabs:h-[34px] [&[data-scrub]_*]:transition-none!"
           >
             <span
               ref={ghostMark}
@@ -301,9 +386,23 @@ export function SectionTabs({
             >
               {sections.map((section, tab) => (
                 <span key={section.id} data-selected={section.id === value || undefined} className={TAB_BOX}>
-                  <TabFace icon={section.icon} label={section.label} index={tab} selected={section.id === value} />
+                  <TabFace icon={section.icon} label={section.label} index={tab} selected={section.id === value} still />
                 </span>
               ))}
+            </span>
+            {/* Each tab closed, then open, one under another: a swipe reads the row's in-between shapes from them. */}
+            <span
+              ref={sizes}
+              aria-hidden
+              className="pointer-events-none invisible absolute top-0 left-0 flex w-max flex-col [&_*]:transition-none!"
+            >
+              {sections.map((section, tab) =>
+                [false, true].map((open) => (
+                  <span key={`${section.id}-${open}`} className={cn(TAB_BOX, "w-max")}>
+                    <TabFace icon={section.icon} label={section.label} index={tab} selected={open} still />
+                  </span>
+                )),
+              )}
             </span>
             <TabsPrimitive.Indicator
               renderBeforeHydration
@@ -348,9 +447,7 @@ export function SectionTabs({
               "data-[activation-direction=left]:data-starting-style:-translate-y-1.5",
               "data-ending-style:pointer-events-none data-ending-style:-translate-y-1.5 data-ending-style:scale-99 data-ending-style:opacity-0 data-ending-style:blur-[6px]",
               "data-[activation-direction=left]:data-ending-style:translate-y-2.5",
-              // After a swipe, in from the side the finger left (it carries the old panel out itself).
-              "in-data-[swipe=next]:data-starting-style:translate-x-1/4 in-data-[swipe=prev]:data-starting-style:-translate-x-1/4",
-              "in-data-swipe:data-starting-style:translate-y-0!",
+              // A swipe moves the panels itself, over all of this (usePanelSwipe).
             )}
           >
             <PanelActive value={section.id === value}>{section.content}</PanelActive>
