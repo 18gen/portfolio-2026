@@ -13,8 +13,12 @@ export function WorkList({ entries, locale }: { entries: readonly WorkEntry[]; l
       items={entries.map((entry) => {
         const title = entry.title[locale];
         const shots = [
-          { poster: entry.poster, alt: entry.video ? t.recording(title) : t.still(title), video: entry.video },
-          ...(entry.gallery ?? []).map((shot) => ({ poster: shot.poster, alt: shot.alt[locale] })),
+          {
+            poster: entry.poster,
+            alt: entry.posterAlt?.[locale] ?? (entry.video ? t.recording(title) : t.still(title)),
+            video: entry.video,
+          },
+          ...(entry.gallery ?? []).map((shot) => ({ poster: shot.poster, alt: shot.alt[locale], video: shot.video })),
         ];
         return {
           id: entry.id,

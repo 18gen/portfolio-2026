@@ -61,6 +61,8 @@ export interface WorkEntry extends Entry {
   poster: string;
   /** A short silent loop in /public, played once the row is open. It starts on the poster's frame. */
   video?: string;
+  /** What the poster shows, when it is a photo: a screenshot or a recording is said to be one without it. */
+  posterAlt?: Localized;
   /** More pictures after the poster (or its loop), in the order they are shown. */
   gallery?: readonly WorkShot[];
   /** The source code, or the project's page elsewhere. */
@@ -73,8 +75,10 @@ export interface WorkEntry extends Entry {
 
 /** A picture after the first in a project's gallery. */
 export interface WorkShot {
-  /** A 16:9 still in /public. */
+  /** A 16:9 still in /public: the loop's first frame when there is a loop. */
   poster: string;
+  /** A short silent loop in /public, played while this picture is the one shown. */
+  video?: string;
   /** What it shows, for someone who cannot see it. */
   alt: Localized;
 }
@@ -264,7 +268,7 @@ export const WORK: readonly WorkEntry[] = [
       en: "When an earthquake hits, an AI calls you first. It calms you in your own language, asks where you are, and puts you on the rescuers' map.",
       ja: "地震のとき、AIのほうから電話をかけてきます。あなたの言葉で落ち着かせながら居場所を聞き取り、救助する人の地図に載せます。",
     },
-    meta: { en: "ElevenLabs Worldwide Hackathon, Tokyo · 2025", ja: "ElevenLabs Worldwide Hackathon 東京 · 2025" },
+    meta: { en: "ElevenLabs Worldwide Hackathon · 2025", ja: "ElevenLabs Worldwide Hackathon · 2025" },
     tech: ["Next.js", "ElevenLabs", "Mapbox", "Clerk"],
     poster: "/work/lost-in-japan.jpg",
     video: "/work/lost-in-japan.mp4",
@@ -278,7 +282,7 @@ export const WORK: readonly WorkEntry[] = [
       en: "Hold a handwritten prescription up to the camera, and every dose becomes a reminder in Google Calendar. Built in three hours.",
       ja: "手書きの処方箋をカメラに見せるだけで、飲む時間がすべてGoogleカレンダーのリマインダーになります。3時間で作りました。",
     },
-    meta: { en: "ERNIE AI 1-Day Challenge, Tokyo · 2025", ja: "ERNIE AI 1-Day Challenge 東京 · 2025" },
+    meta: { en: "ERNIE AI Hackathon · 2025", ja: "ERNIE AI ハッカソン · 2025" },
     award: { en: "1st place", ja: "優勝" },
     tech: ["Python", "FastAPI", "PaddleOCR", "Google Calendar API"],
     poster: "/work/dr-paddle.jpg",
@@ -307,9 +311,10 @@ export const WORK: readonly WorkEntry[] = [
       en: "Maps draw a line from A to B. This shades everywhere you can reach in, say, 15 minutes, by car or on foot, along the real roads.",
       ja: "地図アプリは2点を「線」で結びます。面まっぷは、たとえば15分で行ける場所を、実際の道に沿って「面」で塗りつぶします。車でも徒歩でも。",
     },
-    meta: { en: "Built in one night · 2025", ja: "一晩で制作 · 2025" },
+    meta: { en: "Personal Project · 2025", ja: "個人プロジェクト · 2025" },
     tech: ["Next.js", "TypeScript", "Mapbox", "OpenRouteService"],
     poster: "/work/isochrone.jpg",
+    video: "/work/isochrone.mp4",
     href: "https://github.com/18gen/isochrone-mapping",
   },
   {
@@ -333,9 +338,19 @@ export const WORK: readonly WorkEntry[] = [
     },
     meta: { en: "UofTHacks 12 · 2025", ja: "UofTHacks 12 · 2025" },
     tech: ["Next.js", "Python", "YOLOv8", "OpenAI API", "Coqui TTS"],
-    poster: "/work/suikawari.jpg",
-    video: "/work/suikawari.mp4",
-    gallery: [{ poster: "/work/suikawari-how.jpg", alt: { en: "How Suikawari is built", ja: "Suikawari のしくみ" } }],
+    poster: "/work/suikawari-helmet.jpg",
+    posterAlt: {
+      en: "Trying on the helmet, a phone's camera on top",
+      ja: "スマホのカメラを載せたヘルメットをかぶったところ",
+    },
+    gallery: [
+      {
+        poster: "/work/suikawari.jpg",
+        video: "/work/suikawari.mp4",
+        alt: { en: "Walking with the helmet, its camera looking ahead", ja: "ヘルメットのカメラで前を見ながら歩くところ" },
+      },
+      { poster: "/work/suikawari-how.jpg", alt: { en: "How Suikawari is built", ja: "Suikawari のしくみ" } },
+    ],
     href: "https://github.com/BennyWu1210/suikawari",
   },
   {
@@ -349,6 +364,10 @@ export const WORK: readonly WorkEntry[] = [
     tech: ["Next.js", "Nebius", "Llama 3.2"],
     poster: "/work/meta-connect.jpg",
     video: "/work/meta-connect.mp4",
+    gallery: [
+      { poster: "/work/meta-connect-team.jpg", alt: { en: "Building it with the team", ja: "チームで開発しているところ" } },
+      { poster: "/work/meta-connect-judges.jpg", alt: { en: "Showing it to the judges", ja: "審査員に発表しているところ" } },
+    ],
     href: "https://github.com/Ri-Hong/Meta-Connect",
   },
   {
@@ -363,6 +382,7 @@ export const WORK: readonly WorkEntry[] = [
     tech: ["Python", "Reflex", "Vapi API"],
     poster: "/work/live-story.jpg",
     video: "/work/live-story.mp4",
+    gallery: [{ poster: "/work/live-story-team.jpg", alt: { en: "The team at Cal Hacks 11.0", ja: "Cal Hacks 11.0 でのチーム" } }],
     href: "https://github.com/pranavbedi/LiveStory",
   },
   {
@@ -372,7 +392,7 @@ export const WORK: readonly WorkEntry[] = [
       en: "Nobody remembers everything the doctor said. This records the visit, sums it up plainly, and sends it on LINE to the patient and their family.",
       ja: "診察で言われたことは、全部は覚えていられません。会話を記録してやさしくまとめ、LINEで患者さんと家族に届けます。",
     },
-    meta: { en: "3rd Medical Hackathon · 2024", ja: "第3回メディカルハッカソン · 2024" },
+    meta: { en: "Moisen Medical Hackathon · 2024", ja: "Moisen メディカルハッカソン · 2024" },
     award: { en: "ODCC & Docomo Tsunagu awards, Heroes League 2024", ja: "ヒーローズ・リーグ 2024 ODCC賞・ドコモつなぐ賞" },
     tech: ["React", "TypeScript", "LINE Messaging API", "OpenAI API"],
     poster: "/work/how-was-your-day.jpg",

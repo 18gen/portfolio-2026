@@ -8,6 +8,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
 
+import { fetchLoop, queueLoops, useLoops } from "../loops";
+import { usePanelActive } from "../panel-active";
 import { Dots, Filmstrip, type Shot } from "./work-gallery";
 
 /** One project, already in the page's language. */
@@ -160,6 +162,26 @@ export function WorkAccordion({
     const pending = frames.current;
     return () => pending.forEach((frame) => cancelAnimationFrame(frame));
   }, []);
+
+  const loops = useLoops();
+  const active = usePanelActive();
+  const [seen, setSeen] = useState(false);
+  if (active && !seen) setSeen(true);
+
+  // Once the list has been shown, its loops load one at a time from the top, ready before their rows open.
+  useEffect(() => {
+    if (!seen) return;
+    return queueLoops(items.flatMap((item) => item.shots.flatMap((shot) => (shot.video ? [shot.video] : []))));
+  }, [seen, items]);
+
+  // The loop of the picture shown in the open row is wanted now, ahead of the rest.
+  const wanted = (() => {
+    const item = open ? items.find((entry) => entry.id === open) : undefined;
+    return item?.shots[Math.min(shown[item.id] ?? 0, item.shots.length - 1)].video;
+  })();
+  useEffect(() => {
+    if (wanted && !reducedMotion()) void fetchLoop(wanted, "high");
+  }, [wanted]);
 
   // A ghost hides in the same frame as the picture or line it stood in for appears again.
   useLayoutEffect(() => {
@@ -479,10 +501,11 @@ export function WorkAccordion({
                         {item.shots.map((shot, index) => (
                           <div key={shot.poster} className="relative h-full w-full flex-none snap-start snap-always">
                             <Image src={shot.poster} alt={shot.alt} fill unoptimized className="object-cover" />
-                            {isOpen && !isFlying && index === at && shot.video && (
+                            {/* Until its loop is in memory, the poster (the loop's first frame) stands in for it. */}
+                            {isOpen && !isFlying && index === at && shot.video && loops.has(shot.video) && (
                               <video
                                 ref={playMuted}
-                                src={shot.video}
+                                src={loops.get(shot.video)}
                                 poster={shot.poster}
                                 aria-hidden
                                 muted

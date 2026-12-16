@@ -15,7 +15,11 @@ describe("ARTICLES", () => {
 
 describe("WORK", () => {
   it("has every picture and loop it names in /public", () => {
-    const files = WORK.flatMap((entry) => [entry.poster, entry.video, ...(entry.gallery ?? []).map((shot) => shot.poster)]);
+    const files = WORK.flatMap((entry) => [
+      entry.poster,
+      entry.video,
+      ...(entry.gallery ?? []).flatMap((shot) => [shot.poster, shot.video]),
+    ]);
     const missing = files.filter((file): file is string => file !== undefined && !existsSync(join(process.cwd(), "public", file)));
     expect(missing).toEqual([]);
   });
