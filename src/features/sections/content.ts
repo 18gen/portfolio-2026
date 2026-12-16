@@ -271,8 +271,19 @@ export const WORK: readonly WorkEntry[] = [
     meta: { en: "ElevenLabs Worldwide Hackathon · 2025", ja: "ElevenLabs Worldwide Hackathon · 2025" },
     tech: ["Next.js", "ElevenLabs", "Mapbox", "Clerk"],
     poster: "/work/lost-in-japan.jpg",
-    video: "/work/lost-in-japan.mp4",
-    gallery: [{ poster: "/work/lost-in-japan-call.jpg", alt: { en: "The AI's call on a laptop", ja: "ノートPCにかかってきたAIからの電話" } }],
+    posterAlt: {
+      en: "Three screens on a phone: the start, before the call, and during it",
+      ja: "スマホの3画面：はじめの画面、通話の前、通話中",
+    },
+    gallery: [
+      {
+        poster: "/work/lost-in-japan-desktop.jpg",
+        alt: {
+          en: "A call on a computer: the caller's place on a map above the conversation",
+          ja: "パソコンでの通話。地図に現在地、その下に会話",
+        },
+      },
+    ],
     href: "https://github.com/18gen/lost-in-japan",
   },
   {
