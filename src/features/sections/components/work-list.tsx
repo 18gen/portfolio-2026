@@ -9,7 +9,7 @@ export function WorkList({ entries, locale }: { entries: readonly WorkEntry[]; l
   const t = MESSAGES[locale].work;
   return (
     <WorkAccordion
-      labels={{ builtWith: t.builtWith, source: t.source }}
+      labels={{ builtWith: t.builtWith }}
       items={entries.map((entry) => {
         const title = entry.title[locale];
         return {
@@ -17,11 +17,13 @@ export function WorkList({ entries, locale }: { entries: readonly WorkEntry[]; l
           title,
           summary: entry.summary[locale],
           meta: entry.meta[locale],
+          award: entry.award?.[locale],
           tech: entry.tech,
           poster: entry.poster,
           alt: entry.video ? t.recording(title) : t.still(title),
           video: entry.video,
           href: entry.href,
+          linkLabel: t.link[entry.link ?? "github"],
           note: entry.note?.[locale],
         };
       })}

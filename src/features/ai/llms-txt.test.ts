@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { PROFILE } from "@/features/profile/profile";
-import { ARTICLES, EXPERIENCE, WORK } from "@/features/sections/content";
+import { ARTICLES, EXPERIENCE, WORK, published } from "@/features/sections/content";
 
 import { buildLlmsTxt } from "./llms-txt";
 
@@ -18,11 +18,18 @@ describe("buildLlmsTxt", () => {
 
   it("leaves drafts and their placeholders out", () => {
     expect(text).not.toMatch(/\[(Role|Organization|Project|Article title|Year|20XX)/);
+    for (const entry of WORK.filter((work) => work.draft)) expect(text).not.toContain(entry.title.en);
   });
 
-  it("lists every project and article with its link", () => {
-    for (const entry of WORK) expect(text).toContain(entry.href ? `[${entry.title.en}](${entry.href})` : `- ${entry.title.en} (`);
-    for (const entry of ARTICLES) expect(text).toContain(`[${entry.title}](${entry.href})`);
+  it("lists every published project and article with its link", () => {
+    for (const entry of published(WORK)) expect(text).toContain(entry.href ? `[${entry.title.en}](${entry.href})` : `- ${entry.title.en} (`);
+    for (const entry of published(ARTICLES)) expect(text).toContain(`[${entry.title}](${entry.href})`);
+  });
+
+  it("names the prize a project won", () => {
+    const won = published(WORK).filter((entry) => entry.award);
+    expect(won.length).toBeGreaterThan(0);
+    for (const entry of won) expect(text).toContain(entry.award?.en);
   });
 
   it("lists every job with what was done there, and every school", () => {

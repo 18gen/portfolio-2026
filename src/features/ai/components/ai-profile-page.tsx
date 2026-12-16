@@ -81,13 +81,13 @@ export function AiProfilePage({ locale }: { locale: Locale }) {
               <>
                 {entry.summary[locale]}{" "}
                 <span className="text-muted-foreground">
-                  {entry.meta[locale]} · {entry.tech.join(", ")}
+                  {[entry.meta[locale], entry.award?.[locale], entry.tech.join(", ")].filter(Boolean).join(" · ")}
                 </span>
                 {entry.href && (
                   <>
                     {" "}
                     <a href={entry.href} className={`${LINK} text-muted-foreground underline underline-offset-3`}>
-                      GitHub
+                      {t.workLink[entry.link ?? "github"]}
                     </a>
                   </>
                 )}

@@ -16,7 +16,13 @@ export const MESSAGES = {
     },
     work: {
       builtWith: "Built with",
-      source: "Source on GitHub",
+      // The button under a project, by where its link goes.
+      link: {
+        github: "Source on GitHub",
+        protopedia: "See it on ProtoPedia",
+        sketchfab: "See the models on Sketchfab",
+        site: "Visit the site",
+      },
       recording: (title: string) => `Screen recording of ${title}`,
       still: (title: string) => `Screenshot of ${title}`,
     },
@@ -49,6 +55,7 @@ export const MESSAGES = {
       experience: "Experience",
       education: "Education",
       work: "Work",
+      workLink: { github: "GitHub", protopedia: "ProtoPedia", sketchfab: "Sketchfab", site: "Website" },
       articles: "Writing",
       noArticles: "No articles yet.",
       describe: "In one line",
@@ -68,7 +75,12 @@ export const MESSAGES = {
     },
     work: {
       builtWith: "使用技術",
-      source: "GitHubでソースを見る",
+      link: {
+        github: "GitHubでソースを見る",
+        protopedia: "ProtoPediaで見る",
+        sketchfab: "Sketchfabでモデルを見る",
+        site: "サイトを見る",
+      },
       recording: (title: string) => `${title}の画面録画`,
       still: (title: string) => `${title}のスクリーンショット`,
     },
@@ -108,6 +120,7 @@ export const MESSAGES = {
       experience: "職歴",
       education: "学歴",
       work: "制作",
+      workLink: { github: "GitHub", protopedia: "ProtoPedia", sketchfab: "Sketchfab", site: "サイト" },
       articles: "記事",
       noArticles: "まだ記事はありません。",
       describe: "ひとことで",

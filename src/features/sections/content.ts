@@ -53,17 +53,24 @@ export interface WorkEntry extends Entry {
   summary: Localized;
   /** Where and when it was made. */
   meta: Localized;
+  /** A prize it won, shown after the event and year. */
+  award?: Localized;
   /** Languages and tools, as chips in the open row. */
   tech: readonly string[];
   /** A 16:9 still in /public. It is the row's thumbnail and the picture that moves into the open panel. */
   poster: string;
   /** A short silent loop in /public, played once the row is open. It starts on the poster's frame. */
   video?: string;
-  /** The source code. */
+  /** The source code, or the project's page elsewhere. */
   href?: string;
+  /** What `href` leads to, which names its button: the source on GitHub when left out. */
+  link?: WorkLink;
   /** Shown instead of a link when the source cannot be shared. */
   note?: Localized;
 }
+
+/** Where a project's link goes besides GitHub. */
+export type WorkLink = "github" | "protopedia" | "sketchfab" | "site";
 
 export interface ArticleEntry extends Entry {
   /** ISO date, e.g. 2026-11-26, when it is known. */
@@ -200,24 +207,99 @@ export const EXPERIENCE: Experience = {
   born: { year: 2003, place: { en: "Born in Aichi, raised in Gifu", ja: "愛知県生まれ、岐阜県育ち" } },
 };
 
+/** Newest first. */
 export const WORK: readonly WorkEntry[] = [
   {
-    id: "interactive-biography",
-    title: { en: "Interactive Biography", ja: "インタラクティブ・バイオグラフィー" },
+    id: "my-pharmacist",
+    title: { en: "My Pharmacist", ja: "My Pharmacist" },
     summary: {
-      en: "A biography that keeps writing itself as you play with it. Drag ⊕ to keep writing, click a word to steer what comes next, and hold ⊕ to set the tone.",
-      ja: "触れるほど書き進む自己紹介。⊕ をドラッグすると続きが書かれ、単語をクリックすると次の内容が変わり、⊕ を長押しするとトーンを設定できます。",
+      en: "Snap the pills in your hand, and it tells you, pill by pill, whether to take it now. Your pharmacy can see the whole week at a glance.",
+      ja: "手のひらの錠剤を撮るだけで、今飲んでいいかを一錠ずつ教えてくれるアプリ。薬局は1週間の服薬をひと目で見守れます。",
     },
-    meta: { en: "2026 · This site", ja: "2026 · このサイト" },
-    tech: ["TypeScript", "Next.js", "Tailwind CSS"],
-    poster: "/work/interactive-bio.jpg",
+    meta: { en: "CS480/497 project · University of Waterloo · 2026", ja: "CS480/497 プロジェクト · ウォータールー大学 · 2026" },
+    tech: ["Swift", "SwiftUI", "Vision", "Core ML", "OpenAI API"],
+    poster: "/work/my-pharmacist.jpg",
+    href: "https://github.com/18gen/my-pharmacist",
+  },
+  {
+    id: "communify",
+    title: { en: "Communify", ja: "Communify" },
+    summary: {
+      en: "Snap a cracked sidewalk or a missing ramp, and AI judges how urgent it is and what the repair will cost. The city follows every report on a 3D map until it's done.",
+      ja: "ひび割れた歩道やスロープのない入口を撮ると、AIが緊急度と修理費を見積もります。市は3Dマップの上で、直るまで一件ずつ追いかけられます。",
+    },
+    meta: { en: "UofTHacks 13 · 2026", ja: "UofTHacks 13 · 2026" },
+    tech: ["Next.js", "FastAPI", "Gemini", "LangGraph", "Mapbox"],
+    poster: "/work/communify.jpg",
+    href: "https://github.com/shauraya-mohan/uofthacks-13",
+  },
+  {
+    id: "lost-in-japan",
+    title: { en: "Lost in Japan", ja: "Lost in Japan" },
+    summary: {
+      en: "When an earthquake hits, an AI calls you first. It calms you in your own language, asks where you are, and puts you on the rescuers' map.",
+      ja: "地震のとき、AIのほうから電話をかけてきます。あなたの言葉で落ち着かせながら居場所を聞き取り、救助する人の地図に載せます。",
+    },
+    meta: { en: "ElevenLabs Worldwide Hackathon, Tokyo · 2025", ja: "ElevenLabs Worldwide Hackathon 東京 · 2025" },
+    tech: ["Next.js", "ElevenLabs", "Mapbox", "Clerk"],
+    poster: "/work/lost-in-japan.jpg",
+    href: "https://github.com/18gen/lost-in-japan",
+  },
+  {
+    id: "dr-paddle",
+    title: { en: "Dr. Paddle", ja: "Dr. Paddle" },
+    summary: {
+      en: "Hold a handwritten prescription up to the camera, and every dose becomes a reminder in Google Calendar. Built in three hours.",
+      ja: "手書きの処方箋をカメラに見せるだけで、飲む時間がすべてGoogleカレンダーのリマインダーになります。3時間で作りました。",
+    },
+    meta: { en: "ERNIE AI 1-Day Challenge, Tokyo · 2025", ja: "ERNIE AI 1-Day Challenge 東京 · 2025" },
+    award: { en: "1st place", ja: "優勝" },
+    tech: ["Python", "FastAPI", "PaddleOCR", "Google Calendar API"],
+    poster: "/work/dr-paddle.jpg",
+    href: "https://github.com/fdb02983rhy/ERNIE-AI-hackathon-2025",
+  },
+  {
+    id: "isochrone",
+    title: { en: "Isochrone Mapping", ja: "面まっぷ" },
+    summary: {
+      en: "Maps draw a line from A to B. This shades everywhere you can reach in, say, 15 minutes, by car or on foot, along the real roads.",
+      ja: "地図アプリは2点を「線」で結びます。面まっぷは、たとえば15分で行ける場所を、実際の道に沿って「面」で塗りつぶします。車でも徒歩でも。",
+    },
+    meta: { en: "Built in one night · 2025", ja: "一晩で制作 · 2025" },
+    tech: ["Next.js", "TypeScript", "Mapbox", "OpenRouteService"],
+    poster: "/work/isochrone.jpg",
+    href: "https://github.com/18gen/isochrone-mapping",
+  },
+  {
+    id: "truvote",
+    title: { en: "TruVote", ja: "TruVote" },
+    summary: {
+      en: "Online voting where your face is your ID. No one can vote twice or as someone else, and you can check that your vote was counted.",
+      ja: "顔がそのまま本人確認になるオンライン投票。二重投票もなりすましもできず、自分の票が数えられたかも確かめられます。",
+    },
+    meta: { en: "Hack Canada · 2025", ja: "Hack Canada · 2025" },
+    tech: ["Next.js", "Flask", "Face recognition", "Supabase"],
+    poster: "/work/truvote.jpg",
+    href: "https://github.com/18gen/hack-canada",
+  },
+  {
+    id: "suikawari",
+    title: { en: "Suikawari", ja: "Suikawari" },
+    summary: {
+      en: "In suikawari, a blindfolded player finds the watermelon by friends' shouts. This is that voice for blind walkers: a camera that tells them, in their ear, what's ahead.",
+      ja: "目隠しで、まわりの声を頼りにスイカを割る「スイカ割り」。このアプリは、目の不自由な人にとってのその声です。カメラで前を見て、耳元で道を伝えます。",
+    },
+    meta: { en: "UofTHacks 12 · 2025", ja: "UofTHacks 12 · 2025" },
+    tech: ["Next.js", "Python", "YOLOv8", "OpenAI API", "Coqui TTS"],
+    poster: "/work/suikawari.jpg",
+    href: "https://github.com/BennyWu1210/suikawari",
   },
   {
     id: "meta-connect",
     title: { en: "Meta Connect", ja: "Meta Connect" },
     summary: {
-      en: "A platform where AI agents copy your communication style and chat on your behalf with other AI agents. They match you at random, measure compatibility, and even suggest what to say next, making it easy to start talking to new people.",
-      ja: "あなたの話し方をまねたAIエージェントが、代わりにほかの人のエージェントと会話するプラットフォーム。ランダムに相手を選んで相性を測り、次に何を話せばよいかまで提案するので、初対面の人とも気軽に話し始められます。",
+      en: "AI agents that talk like you chat with other people's agents first, find who you'd get along with, and suggest what to say.",
+      ja: "あなたの話し方をまねたAIが、先に相手のAIと話して相性を確かめ、最初のひと言まで提案します。",
     },
     meta: { en: "Meta Llama Hackathon · 2024", ja: "Meta Llama Hackathon · 2024" },
     tech: ["Next.js", "Nebius", "Llama 3.2"],
@@ -229,21 +311,48 @@ export const WORK: readonly WorkEntry[] = [
     id: "live-story",
     title: { en: "LiveStory", ja: "LiveStory" },
     summary: {
-      en: "An interactive storybook where characters come to life, letting children talk with them in real time to explore emotions and ask questions. With AI voice-to-voice pipelines, readers can feel what their characters feel.",
-      ja: "登場人物が動き出す、対話型の絵本。子どもたちはキャラクターとリアルタイムで話し、気持ちを聞いたり質問したりできます。AIによる音声対話で、キャラクターの感情まで伝わります。",
+      en: "A picture book whose characters talk back. Children ask them questions out loud and hear how they feel.",
+      ja: "登場人物と話せる絵本。子どもが声で話しかけると、キャラクターが自分の気持ちを語り返します。",
     },
     meta: { en: "Cal Hacks 11.0 · 2024", ja: "Cal Hacks 11.0 · 2024" },
+    award: { en: "Vapi prize winner", ja: "Vapi賞 受賞" },
     tech: ["Python", "Reflex", "Vapi API"],
     poster: "/work/live-story.jpg",
     video: "/work/live-story.mp4",
     href: "https://github.com/pranavbedi/LiveStory",
   },
   {
+    id: "how-was-your-day",
+    title: { en: "How Was Your Day?", ja: "今日どうだった？" },
+    summary: {
+      en: "Nobody remembers everything the doctor said. This records the visit, sums it up plainly, and sends it on LINE to the patient and their family.",
+      ja: "診察で言われたことは、全部は覚えていられません。会話を記録してやさしくまとめ、LINEで患者さんと家族に届けます。",
+    },
+    meta: { en: "3rd Medical Hackathon · 2024", ja: "第3回メディカルハッカソン · 2024" },
+    award: { en: "ODCC & Docomo Tsunagu awards, Heroes League 2024", ja: "ヒーローズ・リーグ 2024 ODCC賞・ドコモつなぐ賞" },
+    tech: ["React", "TypeScript", "LINE Messaging API", "OpenAI API"],
+    poster: "/work/how-was-your-day.jpg",
+    href: "https://protopedia.net/prototype/5478",
+    link: "protopedia",
+  },
+  {
+    id: "caitlyn",
+    title: { en: "Caitlyn", ja: "Caitlyn" },
+    summary: {
+      en: "A ray tracer a student team is writing from scratch in C++ to render a short film, following each ray of light as it bounces.",
+      ja: "学生チームがC++でゼロから作るレイトレーサー。跳ね返る光を一本ずつ追いかけて、短編映画の映像を描きます。",
+    },
+    meta: { en: "Student team, Waterloo & Laurier · 2024", ja: "ウォータールー大学・ローリエ大学の学生チーム · 2024" },
+    tech: ["C++", "CMake", "Docker"],
+    poster: "/work/caitlyn.jpg",
+    href: "https://github.com/cypraeno/caitlyn",
+  },
+  {
     id: "memory-lane",
     title: { en: "Y+Our Memory Lane", ja: "Y+Our Memory Lane" },
     summary: {
-      en: "Made at UofTHacks 11, whose theme was nostalgia, it plays Street View as a time-lapse from the exact same viewpoint and tells the stories of each place's landmarks and history. Visitors can add their own photos and stories, merging “your” and “our” memory lanes into one.",
-      ja: "「ノスタルジア」がテーマのUofTHacks 11で制作。同じ場所・同じ視点のストリートビューをタイムラプスで見せ、その土地のランドマークや歴史の物語を添えます。訪れた人は自分の写真や思い出も投稿でき、「あなた」と「わたしたち」の思い出がひとつにつながります。",
+      en: "Street View as a time-lapse: watch one corner change over the years, then add your own photos and stories of the place.",
+      ja: "同じ場所のストリートビューを年ごとにつないだタイムラプス。街の移り変わりを眺め、自分の写真や思い出も重ねられます。",
     },
     meta: { en: "UofTHacks 11 · 2024", ja: "UofTHacks 11 · 2024" },
     tech: ["Django", "HTML/CSS", "Google Maps API", "Cohere API"],
@@ -252,11 +361,24 @@ export const WORK: readonly WorkEntry[] = [
     href: "https://github.com/18gen/UofTHacks2024",
   },
   {
+    id: "sakura-island",
+    title: { en: "Sakura Island", ja: "桜の浮島" },
+    summary: {
+      en: "Low-poly models made in Blender: a cherry tree, a goat and a floating island. The tree alone has nearly 20,000 views on Sketchfab.",
+      ja: "Blenderで作ったローポリの3Dモデル。桜の木、ヤギ、浮島の3作品で、桜の木だけでSketchfabで約2万回見られています。",
+    },
+    meta: { en: "Blender · Sketchfab · 2023", ja: "Blender · Sketchfab · 2023" },
+    tech: ["Blender"],
+    poster: "/work/sakura-island.jpg",
+    href: "https://sketchfab.com/18gen",
+    link: "sketchfab",
+  },
+  {
     id: "sustainable-chef",
     title: { en: "Sustainable Chef", ja: "Sustainable Chef" },
     summary: {
-      en: "A cooking assistant built at Hack the Change to reduce food waste. It tracks when groceries expire and suggests recipes that use them, then generates a picture of the dish, turning leftovers into a creative and sustainable meal.",
-      ja: "Hack the Changeで制作した、食品ロスを減らすための料理アシスタント。食材の期限を記録してそれを使うレシピを提案し、できあがる料理の画像も生成します。余りものを、創造的でサステナブルな一皿に変えます。",
+      en: "Tell it what's about to go off, and it suggests a recipe that uses it up, with a picture of the finished dish.",
+      ja: "期限が近い食材から、使い切れるレシピを提案。できあがりの写真まで生成します。",
     },
     meta: { en: "Hack the Change · 2023", ja: "Hack the Change · 2023" },
     tech: ["Flask", "HTML/CSS", "OpenAI API", "DALL·E"],
@@ -265,11 +387,24 @@ export const WORK: readonly WorkEntry[] = [
     href: "https://github.com/18gen/receipt-generator",
   },
   {
+    id: "doronko",
+    title: { en: "Atsumi Doronko Village", ja: "渥美どろんこ村" },
+    summary: {
+      en: "The website of a farm on the Atsumi Peninsula, made so families and schools can find its farm days and farm stays.",
+      ja: "渥美半島の農家のホームページ。家族や学校が、農業体験やファームステイを見つけやすいように作りました。",
+    },
+    meta: { en: "Website for a local farm · 2024", ja: "地元の農家のホームページ · 2024" },
+    tech: ["Wix"],
+    poster: "/work/doronko.jpg",
+    href: "https://www.doronkomura.com/",
+    link: "site",
+  },
+  {
     id: "chess",
     title: { en: "Chess Game", ja: "チェスゲーム" },
     summary: {
-      en: "A chess game built entirely in C++ for a CS246 group project, with computer players at levels 1 to 4 and graphics drawn with XQuartz.",
-      ja: "CS246のグループ課題として、C++だけで作ったチェスゲーム。レベル1〜4のコンピュータ対戦と、XQuartzで描くグラフィックを備えています。",
+      en: "Chess written entirely in C++, with computer opponents at four levels and graphics drawn in XQuartz.",
+      ja: "C++だけで作ったチェス。4段階の強さのコンピュータと対戦でき、画面はXQuartzで描いています。",
     },
     meta: { en: "CS246 group project · University of Waterloo", ja: "CS246 グループ課題 · ウォータールー大学" },
     tech: ["C++", "XQuartz"],

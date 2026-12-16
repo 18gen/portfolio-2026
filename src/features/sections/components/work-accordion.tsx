@@ -14,12 +14,16 @@ export interface WorkItem {
   title: string;
   summary: string;
   meta: string;
+  /** A prize it won, shown after the event and year. */
+  award?: string;
   tech: readonly string[];
   poster: string;
   /** Describes the poster, or the recording when there is one. */
   alt: string;
   video?: string;
   href?: string;
+  /** The words on the link's button, by where it goes. */
+  linkLabel: string;
   note?: string;
 }
 
@@ -74,6 +78,32 @@ function playMuted(video: HTMLVideoElement | null) {
   video.play().catch(() => {});
 }
 
+const AWARD = "text-hot";
+
+/** The event and year, then any prize in the accent colour: in the row, in the panel, and in flight. */
+function MetaLine({ item }: { item: WorkItem }) {
+  return (
+    <>
+      {item.meta}
+      {item.award && (
+        <>
+          {/* A no-break space: the line may break before the dot, never between it and the prize. */}
+          {" ·\u00a0"}
+          <span className={AWARD}>{item.award}</span>
+        </>
+      )}
+    </>
+  );
+}
+
+function metaNodes(item: WorkItem): (string | Node)[] {
+  if (!item.award) return [item.meta];
+  const award = document.createElement("span");
+  award.className = AWARD;
+  award.textContent = item.award;
+  return [`${item.meta} ·\u00a0`, award];
+}
+
 /** The panel's text arrives a moment after the picture sets off, rising into place. */
 function enters(open: boolean): string {
   return open
@@ -93,7 +123,7 @@ export function WorkAccordion({
   labels,
 }: {
   items: readonly WorkItem[];
-  labels: { builtWith: string; source: string };
+  labels: { builtWith: string };
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [flying, setFlying] = useState<ReadonlySet<string>>(() => new Set());
@@ -134,7 +164,7 @@ export function WorkAccordion({
     carrying.current[flight.ghost] = flight.id;
     const line = flight.line;
     const lineGhost = lineGhosts.current[flight.ghost];
-    if (line && lineGhost) lineGhost.replaceChildren(item.meta);
+    if (line && lineGhost) lineGhost.replaceChildren(...metaNodes(item));
 
     // While a panel is still hidden what is in it has no size yet; keep heading for the last known spot.
     let target = flight.from;
@@ -292,7 +322,7 @@ export function WorkAccordion({
                           }}
                           className={cn("block font-mono text-[13px] leading-5 text-muted-foreground", (isOpen || isFlying) && "invisible")}
                         >
-                          {item.meta}
+                          <MetaLine item={item} />
                         </span>
                       </span>
                     </span>
@@ -352,7 +382,7 @@ export function WorkAccordion({
                       }}
                       className={cn("font-mono text-[13px] leading-5 text-muted-foreground", (!isOpen || isFlying) && "invisible")}
                     >
-                      {item.meta}
+                      <MetaLine item={item} />
                     </p>
                     <p className={cn("text-base leading-[26px] text-pretty text-[#d4d4d8] lg:text-[15px] lg:leading-6", enters(isOpen))}>{item.summary}</p>
                     <ul aria-label={labels.builtWith} className={cn("flex flex-wrap gap-1.5", enters(isOpen))}>
@@ -374,7 +404,7 @@ export function WorkAccordion({
                               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
                             )}
                           >
-                            {labels.source}
+                            {item.linkLabel}
                             <ArrowUpRight aria-hidden className="size-3.5" />
                           </a>
                         ) : (
