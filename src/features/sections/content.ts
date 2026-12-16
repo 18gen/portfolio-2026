@@ -351,6 +351,39 @@ export const WORK: readonly WorkEntry[] = [
     href: "https://github.com/18gen/hack-canada",
   },
   {
+    id: "bullet-math",
+    title: { en: "Bullet Math", ja: "Bullet Math" },
+    summary: {
+      en: "A speed-math race for friends. Everyone in a room gets the same sum, the first right answer scores, and the next sum goes to everyone at once.",
+      ja: "友だちと競う暗算レース。ルームの全員に同じ問題が出て、いちばん早く正解した人に1点。次の問題が全員に同時に届きます。",
+    },
+    meta: { en: "Group Project · University of Waterloo", ja: "グループプロジェクト · ウォータールー大学" },
+    year: 2025,
+    tech: ["Rust", "warp", "Tokio", "WebSocket", "JavaScript"],
+    poster: "/work/bullet-math.jpg",
+    posterAlt: {
+      en: "A sum, the time left and two players' scores, drawn for Bullet Math",
+      ja: "Bullet Math のイメージ：問題と残り時間、2人の得点",
+    },
+    gallery: [
+      {
+        poster: "/work/bullet-math-play.jpg",
+        alt: {
+          en: "Two players in their own browsers, racing to answer the same sum",
+          ja: "2人がそれぞれのブラウザで、同じ問題に早く答えようとしているところ",
+        },
+      },
+      {
+        poster: "/work/bullet-math-how.jpg",
+        alt: {
+          en: "How it works: a Rust server sends the same sum to every player in a room over WebSockets",
+          ja: "しくみ：Rust のサーバーが、ルームの全員に WebSocket で同じ問題を送る",
+        },
+      },
+    ],
+    href: "https://github.com/danielyousif1/bullet-math",
+  },
+  {
     id: "suikawari",
     title: { en: "Suikawari", ja: "Suikawari" },
     summary: {
@@ -418,7 +451,7 @@ export const WORK: readonly WorkEntry[] = [
     },
     meta: { en: "Moisen Medical Hackathon", ja: "Moisen メディカルハッカソン" },
     year: 2024,
-    award: { en: "Grand Prize", ja: "グランプリ" },
+    award: { en: "1st place", ja: "優勝" },
     alsoWon: { en: "Winner at Heroes League 2024 (ODCC, Docomo)", ja: "ヒーローズ・リーグ 2024 受賞（ODCC・ドコモ）" },
     tech: ["React", "TypeScript", "LINE Messaging API", "OpenAI API"],
     poster: "/work/how-was-your-day.jpg",
@@ -432,7 +465,7 @@ export const WORK: readonly WorkEntry[] = [
       en: "A ray tracer a student team is writing from scratch in C++ to render a short film, following each ray of light as it bounces.",
       ja: "学生チームがC++でゼロから作るレイトレーサー。跳ね返る光を一本ずつ追いかけて、短編映画の映像を描きます。",
     },
-    meta: { en: "Student team, Waterloo & Laurier", ja: "ウォータールー大学・ローリエ大学の学生チーム" },
+    meta: { en: "Group Project · University of Waterloo", ja: "グループプロジェクト · ウォータールー大学" },
     year: 2024,
     tech: ["C++", "CMake", "Docker"],
     poster: "/work/caitlyn.jpg",
@@ -471,20 +504,6 @@ export const WORK: readonly WorkEntry[] = [
     poster: "/work/memory-lane.jpg",
     video: "/work/memory-lane.mp4",
     href: "https://github.com/18gen/UofTHacks2024",
-  },
-  {
-    id: "doronko",
-    title: { en: "Atsumi Doronko Village", ja: "渥美どろんこ村" },
-    summary: {
-      en: "The website of a farm on the Atsumi Peninsula, made so families and schools can find its farm days and farm stays.",
-      ja: "渥美半島の農家のホームページ。家族や学校が、農業体験やファームステイを見つけやすいように作りました。",
-    },
-    meta: { en: "Website for a local farm", ja: "地元の農家のホームページ" },
-    year: 2024,
-    tech: ["Wix"],
-    poster: "/work/doronko.jpg",
-    href: "https://www.doronkomura.com/",
-    link: "site",
   },
   {
     id: "modelling",
@@ -541,6 +560,20 @@ export const WORK: readonly WorkEntry[] = [
       en: "The source code is not shareable due to academic policies.",
       ja: "大学の規定により、ソースコードは公開していません。",
     },
+  },
+  {
+    id: "doronko",
+    title: { en: "Atsumi Doronko Village", ja: "渥美どろんこ村" },
+    summary: {
+      en: "The website of a farm on the Atsumi Peninsula, made so families and schools can find its farm days and farm stays.",
+      ja: "渥美半島の農家のホームページ。家族や学校が、農業体験やファームステイを見つけやすいように作りました。",
+    },
+    meta: { en: "Website for a local farm", ja: "地元の農家のホームページ" },
+    year: 2023,
+    tech: ["Wix"],
+    poster: "/work/doronko.jpg",
+    href: "https://www.doronkomura.com/",
+    link: "site",
   },
 ];
 
