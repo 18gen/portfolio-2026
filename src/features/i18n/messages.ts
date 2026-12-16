@@ -28,6 +28,8 @@ export const MESSAGES = {
       // The strip of pictures under an open project, and each picture's button in it.
       pictures: (title: string) => `Pictures of ${title}`,
       show: (n: number, of: number) => `Show picture ${n} of ${of}`,
+      // Beside each year over the list.
+      count: (n: number) => (n === 1 ? "1 project" : `${n} projects`),
     },
     articles: { newTab: "(opens in a new tab)" },
     experience: {
@@ -88,6 +90,7 @@ export const MESSAGES = {
       still: (title: string) => `${title}のスクリーンショット`,
       pictures: (title: string) => `${title}の写真`,
       show: (n: number, of: number) => `${n}枚目を表示（全${of}枚）`,
+      count: (n: number) => `${n}件`,
     },
     articles: { newTab: "（新しいタブで開きます）" },
     experience: {

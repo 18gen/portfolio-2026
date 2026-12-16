@@ -3,7 +3,7 @@
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
@@ -17,9 +17,12 @@ export interface WorkItem {
   id: string;
   title: string;
   summary: string;
+  /** The event, the course or the team: the year heads its group. */
   meta: string;
-  /** A prize it won, shown after the event and year. */
+  /** A prize it won there, shown after the event. */
   award?: string;
+  /** A prize it won later, elsewhere, on a line of its own once the row is open. */
+  alsoWon?: string;
   tech: readonly string[];
   /** At least one: the first is the thumbnail, and the rest follow it once the row is open. */
   shots: readonly Shot[];
@@ -29,6 +32,14 @@ export interface WorkItem {
   /** The words on the link's button, by where it goes. */
   linkLabel: string;
   note?: string;
+}
+
+/** One year's projects, under a heading with the year and how many there are. */
+export interface WorkGroup {
+  year: number;
+  /** "3 projects". */
+  count: string;
+  items: readonly WorkItem[];
 }
 
 interface Rect {
@@ -99,7 +110,7 @@ function playMuted(video: HTMLVideoElement | null) {
 
 const AWARD = "text-hot";
 
-/** The event and year, then any prize in the accent colour: in the row, in the panel, and in flight. */
+/** The event, then any prize in the accent colour: in the row, in the panel, and in flight. */
 function MetaLine({ item }: { item: WorkItem }) {
   return (
     <>
@@ -131,19 +142,21 @@ function enters(open: boolean): string {
 }
 
 /**
- * Projects as an accordion. A closed row shows a thumbnail and the title, with the event and year under it.
+ * Projects as an accordion, under their years. A closed row shows a thumbnail and the title, with the event
+ * and any prize under it.
  * Opening it carries the thumbnail into the panel, where it grows into the left half while the
  * description, with the tools, fills the right; the event line flies alongside to the top of the description,
  * and the trigger keeps only the title. Picture and line travel as ghosts over the list, drawn each frame
  * toward wherever their targets are, on a curve that settles without overshoot.
  */
 export function WorkAccordion({
-  items,
+  groups,
   labels,
 }: {
-  items: readonly WorkItem[];
+  groups: readonly WorkGroup[];
   labels: { builtWith: string };
 }) {
+  const items = useMemo(() => groups.flatMap((group) => group.items), [groups]);
   const [open, setOpen] = useState<string | null>(null);
   const [flying, setFlying] = useState<ReadonlySet<string>>(() => new Set());
   /** Which picture each project shows; a project opens on its first. */
@@ -380,233 +393,251 @@ export function WorkAccordion({
 
   return (
     <div ref={root} className="@container relative max-w-160 [--thumb:clamp(64px,12vw,96px)]">
-      <Accordion value={open ? [open] : []} onValueChange={change} hiddenUntilFound className="border-y border-white/8">
-        {items.map((item) => {
-          const isOpen = open === item.id;
-          const isFlying = flying.has(item.id);
-          const many = item.shots.length > 1;
-          const at = Math.min(shown[item.id] ?? 0, item.shots.length - 1);
-          return (
-            <AccordionItem key={item.id} value={item.id} className="border-white/8">
-              <AccordionPrimitive.Header className="m-0">
-                <AccordionPrimitive.Trigger
-                  className={cn(
-                    "group/trigger flex min-h-18 w-full cursor-pointer items-center rounded-sm py-[9px] text-left",
-                    "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-hot",
-                  )}
-                >
-                  {/*
-                   * While the picture is away, open or in flight, this box hides it, at once both ways. The picture
-                   * keeps its own opacity, dimmed at rest and full under the pointer, so as the ghost lands on it
-                   * nothing fades in: the ghost has dimmed to match on the way.
-                   */}
-                  <span
-                    className={cn(
-                      "flex flex-none overflow-hidden rounded-md transition-[width,margin] ease-calm motion-reduce:transition-none",
-                      isOpen ? "mr-0 w-0 duration-700" : "mr-4 w-(--thumb) duration-580",
-                      (isOpen || isFlying) && "opacity-0",
-                    )}
-                  >
-                    <Image
-                      ref={(element) => {
-                        if (element) thumbs.current.set(item.id, element);
-                        return () => {
-                          thumbs.current.delete(item.id);
-                        };
-                      }}
-                      src={item.shots[0].poster}
-                      alt=""
-                      width={960}
-                      height={540}
-                      unoptimized
+      <Accordion value={open ? [open] : []} onValueChange={change} hiddenUntilFound className="border-b border-white/8">
+        {groups.map((group, index) => (
+          <Fragment key={group.year}>
+            {/* Under the name (h1), over the projects (h3, each row's header). */}
+            <div
+              className={cn(
+                "flex items-baseline justify-between gap-4 border-b border-white/8 pb-2.5 font-mono leading-5",
+                index > 0 && "pt-7",
+              )}
+            >
+              <h2 className="text-[13px] font-medium text-foreground">{group.year}</h2>
+              <span className="text-xs text-muted-foreground">{group.count}</span>
+            </div>
+            {group.items.map((item) => {
+              const isOpen = open === item.id;
+              const isFlying = flying.has(item.id);
+              const many = item.shots.length > 1;
+              const at = Math.min(shown[item.id] ?? 0, item.shots.length - 1);
+              return (
+                <AccordionItem key={item.id} value={item.id} className="border-white/8">
+                  <AccordionPrimitive.Header className="m-0">
+                    <AccordionPrimitive.Trigger
                       className={cn(
-                        "block aspect-video w-(--thumb) max-w-none flex-none rounded-md bg-[#0b0b0c] object-cover outline-1 -outline-offset-1 outline-white/10",
-                        "opacity-82 transition-opacity duration-160 group-hover/trigger:opacity-100",
-                      )}
-                    />
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span
-                      className={cn(
-                        // Beside the thumbnail on a phone a long Japanese phrase may not fit on one line: break
-                        // anywhere, as Safari does, not between whole phrases (Chrome), which could overflow.
-                        // wrap-anywhere does the same for a long English word.
-                        "text-[17px] leading-6 font-medium [word-break:normal] wrap-anywhere transition-colors duration-160 lg:text-base lg:leading-[22px]",
-                        isOpen ? "text-foreground" : "text-[#e4e4e7] group-hover/trigger:text-foreground",
+                        "group/trigger flex min-h-18 w-full cursor-pointer items-center rounded-sm py-[9px] text-left",
+                        "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-hot",
                       )}
                     >
-                      {item.title}
-                    </span>
-                    {/* The event line folds away as it leaves for the description, so the title settles in the middle. */}
-                    <span
-                      className={cn(
-                        "grid transition-[grid-template-rows] ease-calm motion-reduce:transition-none",
-                        isOpen ? "grid-rows-[0fr] duration-700" : "grid-rows-[1fr] duration-580",
-                      )}
-                    >
-                      <span className="min-h-0 overflow-hidden">
-                        <span
-                          ref={(element) => {
-                            if (element) titleLines.current.set(item.id, element);
-                            return () => {
-                              titleLines.current.delete(item.id);
-                            };
-                          }}
-                          className={cn("block font-mono text-[13px] leading-5 text-muted-foreground", (isOpen || isFlying) && "invisible")}
-                        >
-                          <MetaLine item={item} />
-                        </span>
-                      </span>
-                    </span>
-                  </span>
-                  <span aria-hidden className="flex w-7 flex-none justify-end text-muted-foreground">
-                    <ChevronDown
-                      className={cn(
-                        "size-4 transition-transform duration-700 ease-calm motion-reduce:transition-none",
-                        isOpen && "rotate-180",
-                      )}
-                    />
-                  </span>
-                </AccordionPrimitive.Trigger>
-              </AccordionPrimitive.Header>
-
-              <AccordionPrimitive.Panel
-                className={cn(
-                  // The panel clips while its height moves. It reaches 4px past the column on each side, the
-                  // contents staying where they were, so the ring round the first small picture is not cut.
-                  "-mx-1 h-(--accordion-panel-height) overflow-hidden px-1 transition-[height] duration-560 ease-out-quint motion-reduce:transition-none",
-                  "data-starting-style:h-0 data-ending-style:h-0 data-ending-style:duration-320 data-ending-style:ease-[cubic-bezier(0.4,0,0.2,1)]",
-                )}
-              >
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] items-start gap-x-7 gap-y-5 pt-1 pb-7.5">
-                  <div className="flex min-w-0 flex-col">
-                    <div
-                      ref={(element) => {
-                        if (element) media.current.set(item.id, element);
-                        return () => {
-                          media.current.delete(item.id);
-                        };
-                      }}
-                      className={cn(
-                        "relative aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0c] outline-1 -outline-offset-1 outline-white/10",
-                        isFlying && "opacity-0",
-                      )}
-                    >
-                      {/* Several pictures sit side by side and scroll; a swipe here is theirs, not the tabs'. */}
-                      <div
-                        ref={(element) => {
-                          if (element) tracks.current.set(item.id, element);
-                          return () => {
-                            tracks.current.delete(item.id);
-                          };
-                        }}
-                        data-own-swipe={many ? "" : undefined}
-                        onScroll={many ? () => settle(item.id) : undefined}
-                        onScrollEnd={
-                          many
-                            ? () => {
-                                letGo(item.id);
-                                settle(item.id);
-                              }
-                            : undefined
-                        }
-                        onPointerDown={many ? () => letGo(item.id) : undefined}
-                        onWheel={many ? () => letGo(item.id) : undefined}
+                      {/*
+                       * While the picture is away, open or in flight, this box hides it, at once both ways. The picture
+                       * keeps its own opacity, dimmed at rest and full under the pointer, so as the ghost lands on it
+                       * nothing fades in: the ghost has dimmed to match on the way.
+                       */}
+                      <span
                         className={cn(
-                          "absolute inset-0 flex",
-                          many
-                            ? "snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                            : "overflow-hidden",
+                          "flex flex-none overflow-hidden rounded-md transition-[width,margin] ease-calm motion-reduce:transition-none",
+                          isOpen ? "mr-0 w-0 duration-700" : "mr-4 w-(--thumb) duration-580",
+                          (isOpen || isFlying) && "opacity-0",
                         )}
                       >
-                        {item.shots.map((shot, index) => (
-                          <div key={shot.poster} className="relative h-full w-full flex-none snap-start snap-always">
-                            <Image src={shot.poster} alt={shot.alt} fill unoptimized className="object-cover" />
-                            {/* Until its loop is in memory, the poster (the loop's first frame) stands in for it. */}
-                            {isOpen && !isFlying && index === at && shot.video && loops.has(shot.video) && (
-                              <video
-                                ref={playMuted}
-                                src={loops.get(shot.video)}
-                                poster={shot.poster}
-                                aria-hidden
-                                muted
-                                loop
-                                playsInline
-                                preload="auto"
-                                className="absolute inset-0 size-full object-cover"
-                              />
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    {many && (
-                      <>
-                        <Filmstrip
-                          shots={item.shots}
-                          at={at}
-                          label={item.picturesLabel}
-                          onPick={(index) => pick(item.id, index)}
-                          // The panel is two columns from 588px on (two of 280 and the 28 between): the strip
-                          // there, the dots below it, where the picture takes the whole width.
-                          className={cn("mt-[5px] hidden @min-[588px]:flex", enters(isOpen))}
+                        <Image
+                          ref={(element) => {
+                            if (element) thumbs.current.set(item.id, element);
+                            return () => {
+                              thumbs.current.delete(item.id);
+                            };
+                          }}
+                          src={item.shots[0].poster}
+                          alt=""
+                          width={960}
+                          height={540}
+                          unoptimized
+                          className={cn(
+                            "block aspect-video w-(--thumb) max-w-none flex-none rounded-md bg-[#0b0b0c] object-cover outline-1 -outline-offset-1 outline-white/10",
+                            "opacity-82 transition-opacity duration-160 group-hover/trigger:opacity-100",
+                          )}
                         />
-                        <Dots
-                          shots={item.shots}
-                          at={at}
-                          label={item.picturesLabel}
-                          onPick={(index) => pick(item.id, index)}
-                          className={cn("mt-0.5 flex @min-[588px]:hidden", enters(isOpen))}
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span
+                          className={cn(
+                            // Beside the thumbnail on a phone a long Japanese phrase may not fit on one line: break
+                            // anywhere, as Safari does, not between whole phrases (Chrome), which could overflow.
+                            // wrap-anywhere does the same for a long English word.
+                            "text-[17px] leading-6 font-medium [word-break:normal] wrap-anywhere transition-colors duration-160 lg:text-base lg:leading-[22px]",
+                            isOpen ? "text-foreground" : "text-[#e4e4e7] group-hover/trigger:text-foreground",
+                          )}
+                        >
+                          {item.title}
+                        </span>
+                        {/* The event line folds away as it leaves for the description, so the title settles in the middle. */}
+                        <span
+                          className={cn(
+                            "grid transition-[grid-template-rows] ease-calm motion-reduce:transition-none",
+                            isOpen ? "grid-rows-[0fr] duration-700" : "grid-rows-[1fr] duration-580",
+                          )}
+                        >
+                          <span className="min-h-0 overflow-hidden">
+                            <span
+                              ref={(element) => {
+                                if (element) titleLines.current.set(item.id, element);
+                                return () => {
+                                  titleLines.current.delete(item.id);
+                                };
+                              }}
+                              className={cn("block font-mono text-[13px] leading-5 text-muted-foreground", (isOpen || isFlying) && "invisible")}
+                            >
+                              <MetaLine item={item} />
+                            </span>
+                          </span>
+                        </span>
+                      </span>
+                      <span aria-hidden className="flex w-7 flex-none justify-end text-muted-foreground">
+                        <ChevronDown
+                          className={cn(
+                            "size-4 transition-transform duration-700 ease-calm motion-reduce:transition-none",
+                            isOpen && "rotate-180",
+                          )}
                         />
-                      </>
+                      </span>
+                    </AccordionPrimitive.Trigger>
+                  </AccordionPrimitive.Header>
+
+                  <AccordionPrimitive.Panel
+                    className={cn(
+                      // The panel clips while its height moves. It reaches 4px past the column on each side, the
+                      // contents staying where they were, so the ring round the first small picture is not cut.
+                      "-mx-1 h-(--accordion-panel-height) overflow-hidden px-1 transition-[height] duration-560 ease-out-quint motion-reduce:transition-none",
+                      "data-starting-style:h-0 data-ending-style:h-0 data-ending-style:duration-320 data-ending-style:ease-[cubic-bezier(0.4,0,0.2,1)]",
                     )}
-                  </div>
-                  <div className="flex min-w-0 flex-col gap-3.5">
-                    <p
-                      ref={(element) => {
-                        if (element) panelLines.current.set(item.id, element);
-                        return () => {
-                          panelLines.current.delete(item.id);
-                        };
-                      }}
-                      className={cn("font-mono text-[13px] leading-5 text-muted-foreground", (!isOpen || isFlying) && "invisible")}
-                    >
-                      <MetaLine item={item} />
-                    </p>
-                    <p className={cn("text-base leading-[26px] text-pretty text-[#d4d4d8] lg:text-[15px] lg:leading-6", enters(isOpen))}>{item.summary}</p>
-                    <ul aria-label={labels.builtWith} className={cn("flex flex-wrap gap-1.5", enters(isOpen))}>
-                      {item.tech.map((name) => (
-                        <li key={name} className="rounded-md bg-white/6 px-2 py-1.5 font-mono text-xs leading-none text-[#d4d4d8]">
-                          {name}
-                        </li>
-                      ))}
-                    </ul>
-                    {(item.href || item.note) && (
-                      <div className={cn("flex flex-col items-start gap-1", enters(isOpen))}>
-                        {item.href ? (
-                          <a
-                            href={item.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                  >
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] items-start gap-x-7 gap-y-5 pt-1 pb-7.5">
+                      <div className="flex min-w-0 flex-col">
+                        <div
+                          ref={(element) => {
+                            if (element) media.current.set(item.id, element);
+                            return () => {
+                              media.current.delete(item.id);
+                            };
+                          }}
+                          className={cn(
+                            "relative aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0c] outline-1 -outline-offset-1 outline-white/10",
+                            isFlying && "opacity-0",
+                          )}
+                        >
+                          {/* Several pictures sit side by side and scroll; a swipe here is theirs, not the tabs'. */}
+                          <div
+                            ref={(element) => {
+                              if (element) tracks.current.set(item.id, element);
+                              return () => {
+                                tracks.current.delete(item.id);
+                              };
+                            }}
+                            data-own-swipe={many ? "" : undefined}
+                            onScroll={many ? () => settle(item.id) : undefined}
+                            onScrollEnd={
+                              many
+                                ? () => {
+                                    letGo(item.id);
+                                    settle(item.id);
+                                  }
+                                : undefined
+                            }
+                            onPointerDown={many ? () => letGo(item.id) : undefined}
+                            onWheel={many ? () => letGo(item.id) : undefined}
                             className={cn(
-                              "inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/6 px-3 text-sm font-medium transition-colors hover:bg-white/10",
-                              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
+                              "absolute inset-0 flex",
+                              many
+                                ? "snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                                : "overflow-hidden",
                             )}
                           >
-                            {item.linkLabel}
-                            <ArrowUpRight aria-hidden className="size-3.5" />
-                          </a>
-                        ) : (
-                          <p className="text-[13px] leading-5 text-muted-foreground">{item.note}</p>
+                            {item.shots.map((shot, index) => (
+                              <div key={shot.poster} className="relative h-full w-full flex-none snap-start snap-always">
+                                <Image src={shot.poster} alt={shot.alt} fill unoptimized className="object-cover" />
+                                {/* Until its loop is in memory, the poster (the loop's first frame) stands in for it. */}
+                                {isOpen && !isFlying && index === at && shot.video && loops.has(shot.video) && (
+                                  <video
+                                    ref={playMuted}
+                                    src={loops.get(shot.video)}
+                                    poster={shot.poster}
+                                    aria-hidden
+                                    muted
+                                    loop
+                                    playsInline
+                                    preload="auto"
+                                    className="absolute inset-0 size-full object-cover"
+                                  />
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        {many && (
+                          <>
+                            <Filmstrip
+                              shots={item.shots}
+                              at={at}
+                              label={item.picturesLabel}
+                              onPick={(index) => pick(item.id, index)}
+                              // The panel is two columns from 588px on (two of 280 and the 28 between): the strip
+                              // there, the dots below it, where the picture takes the whole width.
+                              className={cn("mt-[5px] hidden @min-[588px]:flex", enters(isOpen))}
+                            />
+                            <Dots
+                              shots={item.shots}
+                              at={at}
+                              label={item.picturesLabel}
+                              onPick={(index) => pick(item.id, index)}
+                              className={cn("mt-0.5 flex @min-[588px]:hidden", enters(isOpen))}
+                            />
+                          </>
                         )}
                       </div>
-                    )}
-                  </div>
-                </div>
-              </AccordionPrimitive.Panel>
-            </AccordionItem>
-          );
-        })}
+                      <div className="flex min-w-0 flex-col gap-3.5">
+                        <div className="flex flex-col font-mono text-[13px] leading-5">
+                          <p
+                            ref={(element) => {
+                              if (element) panelLines.current.set(item.id, element);
+                              return () => {
+                                panelLines.current.delete(item.id);
+                              };
+                            }}
+                            className={cn("text-muted-foreground", (!isOpen || isFlying) && "invisible")}
+                          >
+                            <MetaLine item={item} />
+                          </p>
+                          {/* Not in the row: it arrives with the description, under the line that flew in, its lines even. */}
+                          {item.alsoWon && <p className={cn(AWARD, "text-balance", enters(isOpen))}>{item.alsoWon}</p>}
+                        </div>
+                        <p className={cn("text-base leading-[26px] text-pretty text-[#d4d4d8] lg:text-[15px] lg:leading-6", enters(isOpen))}>{item.summary}</p>
+                        <ul aria-label={labels.builtWith} className={cn("flex flex-wrap gap-1.5", enters(isOpen))}>
+                          {item.tech.map((name) => (
+                            <li key={name} className="rounded-md bg-white/6 px-2 py-1.5 font-mono text-xs leading-none text-[#d4d4d8]">
+                              {name}
+                            </li>
+                          ))}
+                        </ul>
+                        {(item.href || item.note) && (
+                          <div className={cn("flex flex-col items-start gap-1", enters(isOpen))}>
+                            {item.href ? (
+                              <a
+                                href={item.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={cn(
+                                  "inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/6 px-3 text-sm font-medium transition-colors hover:bg-white/10",
+                                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
+                                )}
+                              >
+                                {item.linkLabel}
+                                <ArrowUpRight aria-hidden className="size-3.5" />
+                              </a>
+                            ) : (
+                              <p className="text-[13px] leading-5 text-muted-foreground">{item.note}</p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </AccordionPrimitive.Panel>
+                </AccordionItem>
+              );
+            })}
+          </Fragment>
+        ))}
       </Accordion>
       {([0, 1] as const).map((index) => (
         <div

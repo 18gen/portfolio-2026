@@ -34,7 +34,8 @@ export function buildLlmsTxt(): string {
     "",
     ...work.map((entry) => {
       const title = entry.href ? `[${entry.title.en}](${entry.href})` : entry.title.en;
-      return `- ${title} (${[entry.meta.en, entry.award?.en, entry.tech.join(", ")].filter(Boolean).join("; ")}): ${entry.summary.en}`;
+      const about = [`${entry.meta.en} · ${entry.year}`, entry.award?.en, entry.alsoWon?.en, entry.tech.join(", ")];
+      return `- ${title} (${about.filter(Boolean).join("; ")}): ${entry.summary.en}`;
     }),
   ];
   if (articles.length > 0) {

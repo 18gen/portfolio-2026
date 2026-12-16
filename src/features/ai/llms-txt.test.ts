@@ -26,10 +26,14 @@ describe("buildLlmsTxt", () => {
     for (const entry of published(ARTICLES)) expect(text).toContain(`[${entry.title}](${entry.href})`);
   });
 
-  it("names the prize a project won", () => {
+  it("names the prizes a project won, and the year it was made", () => {
     const won = published(WORK).filter((entry) => entry.award);
     expect(won.length).toBeGreaterThan(0);
     for (const entry of won) expect(text).toContain(entry.award?.en);
+    for (const entry of published(WORK)) {
+      if (entry.alsoWon) expect(text).toContain(entry.alsoWon.en);
+      expect(text).toContain(`(${entry.meta.en} · ${entry.year}`);
+    }
   });
 
   it("lists every job with what was done there, and every school", () => {

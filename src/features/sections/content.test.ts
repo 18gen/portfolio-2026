@@ -24,6 +24,18 @@ describe("WORK", () => {
     expect(missing).toEqual([]);
   });
 
+  it("lists the projects newest year first", () => {
+    const years = WORK.map((entry) => entry.year);
+    expect(years).toEqual([...years].sort((a, b) => b - a));
+  });
+
+  it("leaves the year out of each event line: the list shows it above", () => {
+    for (const entry of WORK) {
+      expect(entry.meta.en).not.toMatch(/\b(19|20)\d\d\b/);
+      expect(entry.meta.ja).not.toMatch(/\b(19|20)\d\d\b/);
+    }
+  });
+
   it("shows no picture twice in one project", () => {
     for (const entry of WORK) {
       const posters = [entry.poster, ...(entry.gallery ?? []).map((shot) => shot.poster)];

@@ -81,7 +81,7 @@ export function AiProfilePage({ locale }: { locale: Locale }) {
               <>
                 {entry.summary[locale]}{" "}
                 <span className="text-muted-foreground">
-                  {[entry.meta[locale], entry.award?.[locale], entry.tech.join(", ")].filter(Boolean).join(" · ")}
+                  {[entry.meta[locale], entry.year, entry.award?.[locale], entry.alsoWon?.[locale], entry.tech.join(", ")].filter(Boolean).join(" · ")}
                 </span>
                 {entry.href && (
                   <>

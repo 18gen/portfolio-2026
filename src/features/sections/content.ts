@@ -51,10 +51,14 @@ export interface WorkEntry extends Entry {
   id: string;
   title: Localized;
   summary: Localized;
-  /** Where and when it was made. */
+  /** Where it was made: the event, the course or the team. Not the year, which heads its group. */
   meta: Localized;
-  /** A prize it won, shown after the event and year. */
+  /** The list is grouped under it, newest first. */
+  year: number;
+  /** A prize it won there, shown after the event. */
   award?: Localized;
+  /** A prize it won later, elsewhere: shown on a line of its own once the row is open. */
+  alsoWon?: Localized;
   /** Languages and tools, as chips in the open row. */
   tech: readonly string[];
   /** A 16:9 still in /public. It is the row's thumbnail and the picture that moves into the open panel. */
@@ -221,7 +225,7 @@ export const EXPERIENCE: Experience = {
   born: { year: 2003, place: { en: "Born in Aichi, raised in Gifu", ja: "愛知県生まれ、岐阜県育ち" } },
 };
 
-/** Newest first. */
+/** Newest first, so each year's projects come together: the list shows them under their year. */
 export const WORK: readonly WorkEntry[] = [
   {
     id: "my-pharmacist",
@@ -230,7 +234,8 @@ export const WORK: readonly WorkEntry[] = [
       en: "Snap the pills in your hand, and it tells you, pill by pill, whether to take it now. Your pharmacy can see the whole week at a glance.",
       ja: "手のひらの錠剤を撮るだけで、今飲んでいいかを一錠ずつ教えてくれるアプリ。薬局は1週間の服薬をひと目で見守れます。",
     },
-    meta: { en: "CS480/497 project · University of Waterloo · 2026", ja: "CS480/497 プロジェクト · ウォータールー大学 · 2026" },
+    meta: { en: "CS480/497 project · University of Waterloo", ja: "CS480/497 プロジェクト · ウォータールー大学" },
+    year: 2026,
     tech: ["Swift", "SwiftUI", "Vision", "Core ML", "OpenAI API"],
     poster: "/work/my-pharmacist.jpg",
     gallery: [
@@ -248,7 +253,8 @@ export const WORK: readonly WorkEntry[] = [
       en: "Snap a cracked sidewalk or a missing ramp, and AI judges how urgent it is and what the repair will cost. The city follows every report on a 3D map until it's done.",
       ja: "ひび割れた歩道やスロープのない入口を撮ると、AIが緊急度と修理費を見積もります。市は3Dマップの上で、直るまで一件ずつ追いかけられます。",
     },
-    meta: { en: "UofTHacks 13 · 2026", ja: "UofTHacks 13 · 2026" },
+    meta: { en: "UofTHacks 13", ja: "UofTHacks 13" },
+    year: 2026,
     tech: ["Next.js", "FastAPI", "Gemini", "LangGraph", "Mapbox"],
     poster: "/work/communify.jpg",
     video: "/work/communify.mp4",
@@ -268,7 +274,8 @@ export const WORK: readonly WorkEntry[] = [
       en: "When an earthquake hits, an AI calls you first. It calms you in your own language, asks where you are, and puts you on the rescuers' map.",
       ja: "地震のとき、AIのほうから電話をかけてきます。あなたの言葉で落ち着かせながら居場所を聞き取り、救助する人の地図に載せます。",
     },
-    meta: { en: "ElevenLabs Worldwide Hackathon · 2025", ja: "ElevenLabs Worldwide Hackathon · 2025" },
+    meta: { en: "ElevenLabs Worldwide Hackathon", ja: "ElevenLabs Worldwide Hackathon" },
+    year: 2025,
     tech: ["Next.js", "ElevenLabs", "Mapbox", "Clerk"],
     poster: "/work/lost-in-japan.jpg",
     posterAlt: {
@@ -293,7 +300,8 @@ export const WORK: readonly WorkEntry[] = [
       en: "Hold a handwritten prescription up to the camera, and every dose becomes a reminder in Google Calendar. Built in three hours.",
       ja: "手書きの処方箋をカメラに見せるだけで、飲む時間がすべてGoogleカレンダーのリマインダーになります。3時間で作りました。",
     },
-    meta: { en: "ERNIE AI Hackathon · 2025", ja: "ERNIE AI ハッカソン · 2025" },
+    meta: { en: "ERNIE AI Hackathon", ja: "ERNIE AI ハッカソン" },
+    year: 2025,
     award: { en: "1st place", ja: "優勝" },
     tech: ["Python", "FastAPI", "PaddleOCR", "Google Calendar API"],
     poster: "/work/dr-paddle.jpg",
@@ -322,7 +330,8 @@ export const WORK: readonly WorkEntry[] = [
       en: "Maps draw a line from A to B. This shades everywhere you can reach in, say, 15 minutes, by car or on foot, along the real roads.",
       ja: "地図アプリは2点を「線」で結びます。面まっぷは、たとえば15分で行ける場所を、実際の道に沿って「面」で塗りつぶします。車でも徒歩でも。",
     },
-    meta: { en: "Personal Project · 2025", ja: "個人プロジェクト · 2025" },
+    meta: { en: "Personal Project", ja: "個人プロジェクト" },
+    year: 2025,
     tech: ["Next.js", "TypeScript", "Mapbox", "OpenRouteService"],
     poster: "/work/isochrone.jpg",
     video: "/work/isochrone.mp4",
@@ -335,7 +344,8 @@ export const WORK: readonly WorkEntry[] = [
       en: "Online voting where your face is your ID. No one can vote twice or as someone else, and you can check that your vote was counted.",
       ja: "顔がそのまま本人確認になるオンライン投票。二重投票もなりすましもできず、自分の票が数えられたかも確かめられます。",
     },
-    meta: { en: "Hack Canada · 2025", ja: "Hack Canada · 2025" },
+    meta: { en: "Hack Canada", ja: "Hack Canada" },
+    year: 2025,
     tech: ["Next.js", "Flask", "Face recognition", "Supabase"],
     poster: "/work/truvote.jpg",
     href: "https://github.com/18gen/hack-canada",
@@ -347,7 +357,8 @@ export const WORK: readonly WorkEntry[] = [
       en: "In suikawari, a blindfolded player finds the watermelon by friends' shouts. This is that voice for blind walkers: a camera that tells them, in their ear, what's ahead.",
       ja: "目隠しで、まわりの声を頼りにスイカを割る「スイカ割り」。このアプリは、目の不自由な人にとってのその声です。カメラで前を見て、耳元で道を伝えます。",
     },
-    meta: { en: "UofTHacks 12 · 2025", ja: "UofTHacks 12 · 2025" },
+    meta: { en: "UofTHacks 12", ja: "UofTHacks 12" },
+    year: 2025,
     tech: ["Next.js", "Python", "YOLOv8", "OpenAI API", "Coqui TTS"],
     poster: "/work/suikawari-helmet.jpg",
     posterAlt: {
@@ -371,7 +382,8 @@ export const WORK: readonly WorkEntry[] = [
       en: "AI agents that talk like you chat with other people's agents first, find who you'd get along with, and suggest what to say.",
       ja: "あなたの話し方をまねたAIが、先に相手のAIと話して相性を確かめ、最初のひと言まで提案します。",
     },
-    meta: { en: "Meta Llama Hackathon · 2024", ja: "Meta Llama Hackathon · 2024" },
+    meta: { en: "Meta Llama Hackathon", ja: "Meta Llama Hackathon" },
+    year: 2024,
     tech: ["Next.js", "Nebius", "Llama 3.2"],
     poster: "/work/meta-connect.jpg",
     video: "/work/meta-connect.mp4",
@@ -388,7 +400,8 @@ export const WORK: readonly WorkEntry[] = [
       en: "A picture book whose characters talk back. Children ask them questions out loud and hear how they feel.",
       ja: "登場人物と話せる絵本。子どもが声で話しかけると、キャラクターが自分の気持ちを語り返します。",
     },
-    meta: { en: "Cal Hacks 11.0 · 2024", ja: "Cal Hacks 11.0 · 2024" },
+    meta: { en: "Cal Hacks 11.0", ja: "Cal Hacks 11.0" },
+    year: 2024,
     award: { en: "Vapi prize winner", ja: "Vapi賞 受賞" },
     tech: ["Python", "Reflex", "Vapi API"],
     poster: "/work/live-story.jpg",
@@ -403,11 +416,10 @@ export const WORK: readonly WorkEntry[] = [
       en: "Nobody remembers everything the doctor said. This records the visit, sums it up plainly, and sends it on LINE to the patient and their family.",
       ja: "診察で言われたことは、全部は覚えていられません。会話を記録してやさしくまとめ、LINEで患者さんと家族に届けます。",
     },
-    meta: { en: "Moisen Medical Hackathon · 2024", ja: "Moisen メディカルハッカソン · 2024" },
-    award: {
-      en: "Grand Prize; ODCC & Docomo Tsunagu awards at Heroes League 2024",
-      ja: "グランプリ／ヒーローズ・リーグ 2024 ODCC賞・ドコモつなぐ賞",
-    },
+    meta: { en: "Moisen Medical Hackathon", ja: "Moisen メディカルハッカソン" },
+    year: 2024,
+    award: { en: "Grand Prize", ja: "グランプリ" },
+    alsoWon: { en: "Winner at Heroes League 2024 (ODCC, Docomo)", ja: "ヒーローズ・リーグ 2024 受賞（ODCC・ドコモ）" },
     tech: ["React", "TypeScript", "LINE Messaging API", "OpenAI API"],
     poster: "/work/how-was-your-day.jpg",
     href: "https://protopedia.net/prototype/5478",
@@ -420,7 +432,8 @@ export const WORK: readonly WorkEntry[] = [
       en: "A ray tracer a student team is writing from scratch in C++ to render a short film, following each ray of light as it bounces.",
       ja: "学生チームがC++でゼロから作るレイトレーサー。跳ね返る光を一本ずつ追いかけて、短編映画の映像を描きます。",
     },
-    meta: { en: "Student team, Waterloo & Laurier · 2024", ja: "ウォータールー大学・ローリエ大学の学生チーム · 2024" },
+    meta: { en: "Student team, Waterloo & Laurier", ja: "ウォータールー大学・ローリエ大学の学生チーム" },
+    year: 2024,
     tech: ["C++", "CMake", "Docker"],
     poster: "/work/caitlyn.jpg",
     posterAlt: {
@@ -452,11 +465,26 @@ export const WORK: readonly WorkEntry[] = [
       en: "Street View as a time-lapse: watch one corner change over the years, then add your own photos and stories of the place.",
       ja: "同じ場所のストリートビューを年ごとにつないだタイムラプス。街の移り変わりを眺め、自分の写真や思い出も重ねられます。",
     },
-    meta: { en: "UofTHacks 11 · 2024", ja: "UofTHacks 11 · 2024" },
+    meta: { en: "UofTHacks 11", ja: "UofTHacks 11" },
+    year: 2024,
     tech: ["Django", "HTML/CSS", "Google Maps API", "Cohere API"],
     poster: "/work/memory-lane.jpg",
     video: "/work/memory-lane.mp4",
     href: "https://github.com/18gen/UofTHacks2024",
+  },
+  {
+    id: "doronko",
+    title: { en: "Atsumi Doronko Village", ja: "渥美どろんこ村" },
+    summary: {
+      en: "The website of a farm on the Atsumi Peninsula, made so families and schools can find its farm days and farm stays.",
+      ja: "渥美半島の農家のホームページ。家族や学校が、農業体験やファームステイを見つけやすいように作りました。",
+    },
+    meta: { en: "Website for a local farm", ja: "地元の農家のホームページ" },
+    year: 2024,
+    tech: ["Wix"],
+    poster: "/work/doronko.jpg",
+    href: "https://www.doronkomura.com/",
+    link: "site",
   },
   {
     id: "modelling",
@@ -465,7 +493,8 @@ export const WORK: readonly WorkEntry[] = [
       en: "Low-poly models made in Blender: a cherry tree, a floating island and a goat. The tree alone has nearly 20,000 views on Sketchfab.",
       ja: "Blenderで作ったローポリの3Dモデル。桜の木、浮島、ヤギの3作品で、桜の木だけでSketchfabで約2万回見られています。",
     },
-    meta: { en: "Blender · Sketchfab · 2023", ja: "Blender · Sketchfab · 2023" },
+    meta: { en: "Blender · Sketchfab", ja: "Blender · Sketchfab" },
+    year: 2023,
     tech: ["Blender"],
     poster: "/work/modelling-sakura.jpg",
     posterAlt: { en: "A low-poly cherry tree in bloom", ja: "満開の桜の木のローポリモデル" },
@@ -489,24 +518,12 @@ export const WORK: readonly WorkEntry[] = [
       en: "Tell it what's about to go off, and it suggests a recipe that uses it up, with a picture of the finished dish.",
       ja: "期限が近い食材から、使い切れるレシピを提案。できあがりの写真まで生成します。",
     },
-    meta: { en: "Hack the Change · 2023", ja: "Hack the Change · 2023" },
+    meta: { en: "Hack the Change", ja: "Hack the Change" },
+    year: 2023,
     tech: ["Flask", "HTML/CSS", "OpenAI API", "DALL·E"],
     poster: "/work/sustainable-chef.jpg",
     video: "/work/sustainable-chef.mp4",
     href: "https://github.com/18gen/receipt-generator",
-  },
-  {
-    id: "doronko",
-    title: { en: "Atsumi Doronko Village", ja: "渥美どろんこ村" },
-    summary: {
-      en: "The website of a farm on the Atsumi Peninsula, made so families and schools can find its farm days and farm stays.",
-      ja: "渥美半島の農家のホームページ。家族や学校が、農業体験やファームステイを見つけやすいように作りました。",
-    },
-    meta: { en: "Website for a local farm · 2024", ja: "地元の農家のホームページ · 2024" },
-    tech: ["Wix"],
-    poster: "/work/doronko.jpg",
-    href: "https://www.doronkomura.com/",
-    link: "site",
   },
   {
     id: "chess",
@@ -516,6 +533,7 @@ export const WORK: readonly WorkEntry[] = [
       ja: "C++だけで作ったチェス。4段階の強さのコンピュータと対戦でき、画面はXQuartzで描いています。",
     },
     meta: { en: "CS246 group project · University of Waterloo", ja: "CS246 グループ課題 · ウォータールー大学" },
+    year: 2023,
     tech: ["C++", "XQuartz"],
     poster: "/work/chess.jpg",
     video: "/work/chess.mp4",
