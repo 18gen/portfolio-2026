@@ -423,6 +423,26 @@ export const WORK: readonly WorkEntry[] = [
     meta: { en: "Student team, Waterloo & Laurier · 2024", ja: "ウォータールー大学・ローリエ大学の学生チーム · 2024" },
     tech: ["C++", "CMake", "Docker"],
     poster: "/work/caitlyn.jpg",
+    posterAlt: {
+      en: "Coloured, glass and mirror spheres on a floor, rendered by Caitlyn",
+      ja: "Caitlyn で描いた、床に並ぶ色つきやガラス、鏡の球",
+    },
+    gallery: [
+      {
+        poster: "/work/caitlyn-pixel.jpg",
+        alt: {
+          en: "A pixel-art figure among coloured spheres, rendered by Caitlyn",
+          ja: "Caitlyn で描いた、色つきの球に囲まれたピクセルアートの人物",
+        },
+      },
+      {
+        poster: "/work/caitlyn-room.jpg",
+        alt: {
+          en: "Glass and mirror spheres and a glowing light in a coloured room, rendered by Caitlyn",
+          ja: "Caitlyn で描いた、ガラスや鏡の球と光る玉が並ぶ色つきの部屋",
+        },
+      },
+    ],
     href: "https://github.com/cypraeno/caitlyn",
   },
   {
@@ -439,15 +459,26 @@ export const WORK: readonly WorkEntry[] = [
     href: "https://github.com/18gen/UofTHacks2024",
   },
   {
-    id: "sakura-island",
-    title: { en: "Sakura Island", ja: "桜の浮島" },
+    id: "modelling",
+    title: { en: "3D Modelling", ja: "3Dモデリング" },
     summary: {
-      en: "Low-poly models made in Blender: a cherry tree, a goat and a floating island. The tree alone has nearly 20,000 views on Sketchfab.",
-      ja: "Blenderで作ったローポリの3Dモデル。桜の木、ヤギ、浮島の3作品で、桜の木だけでSketchfabで約2万回見られています。",
+      en: "Low-poly models made in Blender: a cherry tree, a floating island and a goat. The tree alone has nearly 20,000 views on Sketchfab.",
+      ja: "Blenderで作ったローポリの3Dモデル。桜の木、浮島、ヤギの3作品で、桜の木だけでSketchfabで約2万回見られています。",
     },
     meta: { en: "Blender · Sketchfab · 2023", ja: "Blender · Sketchfab · 2023" },
     tech: ["Blender"],
-    poster: "/work/sakura-island.jpg",
+    poster: "/work/modelling-sakura.jpg",
+    posterAlt: { en: "A low-poly cherry tree in bloom", ja: "満開の桜の木のローポリモデル" },
+    gallery: [
+      {
+        poster: "/work/modelling-island.jpg",
+        alt: {
+          en: "A floating island with a waterfall, a cherry tree and goats",
+          ja: "滝と桜の木とヤギのいる浮島",
+        },
+      },
+      { poster: "/work/modelling-goat.jpg", alt: { en: "A low-poly goat", ja: "ローポリのヤギ" } },
+    ],
     href: "https://sketchfab.com/18gen",
     link: "sketchfab",
   },
