@@ -53,6 +53,11 @@ interface Flight extends Path {
   /** Which of the two ghosts carries it: one for the row that opens, one for the row that closes. */
   ghost: 0 | 1;
   radius: readonly [number, number];
+  /**
+   * How opaque the ghost is as it sets off, and where it lands, read each frame. A thumbnail rests dimmed and
+   * brightens under the pointer; the open picture is never dimmed.
+   */
+  fade: { from: number; to: () => number };
   ms: number;
   /** The event line, which flies beside the picture between the title and the top of the description. */
   line: Path | null;
@@ -72,6 +77,12 @@ function calm(t: number): number {
   const i = t * (CALM.length - 1);
   const k = Math.floor(i);
   return CALM[k] + (CALM[k + 1] - CALM[k]) * (i - k);
+}
+
+/** How opaque an element is drawn, by its own style. */
+function opacityOf(element: HTMLElement): number {
+  const value = Number.parseFloat(getComputedStyle(element).opacity);
+  return Number.isNaN(value) ? 1 : value;
 }
 
 function reducedMotion(): boolean {
@@ -258,7 +269,7 @@ export function WorkAccordion({
       ghost.style.height = `${a.h + (target.h - a.h) * p}px`;
       ghost.style.borderRadius = `${flight.radius[0] + (flight.radius[1] - flight.radius[0]) * p}px`;
       ghost.style.transform = `translate(${a.x + (target.x - a.x) * p}px, ${a.y + (target.y - a.y) * p}px)`;
-      ghost.style.opacity = "1";
+      ghost.style.opacity = String(flight.fade.from + (flight.fade.to() - flight.fade.from) * p);
       if (landing) landing.style.opacity = flight.fadeTo ? String(p) : "0";
       if (line && lineGhost && lineTarget) {
         const nextLine = line.to();
@@ -337,6 +348,7 @@ export function WorkAccordion({
         from: rect(nextThumb),
         to: () => rect(nextMedia),
         radius: [6, 10],
+        fade: { from: opacityOf(nextThumb), to: () => 1 },
         ms: OPEN_MS,
         line,
       });
@@ -355,6 +367,7 @@ export function WorkAccordion({
         from: rect(previousMedia),
         to: () => rect(previousThumb),
         radius: [10, 6],
+        fade: { from: 1, to: () => opacityOf(previousThumb) },
         ms: CLOSE_MS,
         line,
       });
@@ -382,10 +395,16 @@ export function WorkAccordion({
                     "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-hot",
                   )}
                 >
+                  {/*
+                   * While the picture is away, open or in flight, this box hides it, at once both ways. The picture
+                   * keeps its own opacity, dimmed at rest and full under the pointer, so as the ghost lands on it
+                   * nothing fades in: the ghost has dimmed to match on the way.
+                   */}
                   <span
                     className={cn(
                       "flex flex-none overflow-hidden rounded-md transition-[width,margin] ease-calm motion-reduce:transition-none",
                       isOpen ? "mr-0 w-0 duration-700" : "mr-4 w-(--thumb) duration-580",
+                      (isOpen || isFlying) && "opacity-0",
                     )}
                   >
                     <Image
@@ -402,7 +421,7 @@ export function WorkAccordion({
                       unoptimized
                       className={cn(
                         "block aspect-video w-(--thumb) max-w-none flex-none rounded-md bg-[#0b0b0c] object-cover outline-1 -outline-offset-1 outline-white/10",
-                        isOpen || isFlying ? "opacity-0" : "opacity-82 transition-opacity duration-160 group-hover/trigger:opacity-100",
+                        "opacity-82 transition-opacity duration-160 group-hover/trigger:opacity-100",
                       )}
                     />
                   </span>
