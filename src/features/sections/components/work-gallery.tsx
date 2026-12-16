@@ -106,7 +106,8 @@ export function Filmstrip(choice: Choice) {
           onClick={() => onPick(index)}
           className={cn(
             "relative h-8 w-14 flex-none cursor-pointer overflow-hidden rounded-[5px] bg-[#0b0b0c] transition-[opacity,box-shadow] duration-160",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
+            // 3px out in all, as far as the strip's padding reaches, so the strip does not cut it.
+            "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-hot",
             index === at ? "opacity-100 shadow-[0_0_0_1.5px_#fafafa]" : "opacity-50 hover:opacity-85",
           )}
         >

@@ -453,7 +453,9 @@ export function WorkAccordion({
 
               <AccordionPrimitive.Panel
                 className={cn(
-                  "h-(--accordion-panel-height) overflow-hidden transition-[height] duration-560 ease-out-quint motion-reduce:transition-none",
+                  // The panel clips while its height moves. It reaches 4px past the column on each side, the
+                  // contents staying where they were, so the ring round the first small picture is not cut.
+                  "-mx-1 h-(--accordion-panel-height) overflow-hidden px-1 transition-[height] duration-560 ease-out-quint motion-reduce:transition-none",
                   "data-starting-style:h-0 data-ending-style:h-0 data-ending-style:duration-320 data-ending-style:ease-[cubic-bezier(0.4,0,0.2,1)]",
                 )}
               >
