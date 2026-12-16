@@ -404,7 +404,10 @@ export const WORK: readonly WorkEntry[] = [
       ja: "診察で言われたことは、全部は覚えていられません。会話を記録してやさしくまとめ、LINEで患者さんと家族に届けます。",
     },
     meta: { en: "Moisen Medical Hackathon · 2024", ja: "Moisen メディカルハッカソン · 2024" },
-    award: { en: "ODCC & Docomo Tsunagu awards, Heroes League 2024", ja: "ヒーローズ・リーグ 2024 ODCC賞・ドコモつなぐ賞" },
+    award: {
+      en: "Grand Prize; ODCC & Docomo Tsunagu awards at Heroes League 2024",
+      ja: "グランプリ／ヒーローズ・リーグ 2024 ODCC賞・ドコモつなぐ賞",
+    },
     tech: ["React", "TypeScript", "LINE Messaging API", "OpenAI API"],
     poster: "/work/how-was-your-day.jpg",
     href: "https://protopedia.net/prototype/5478",
