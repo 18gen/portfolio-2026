@@ -8,6 +8,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
 
+import { Dots, Filmstrip, type Shot } from "./work-gallery";
+
 /** One project, already in the page's language. */
 export interface WorkItem {
   id: string;
@@ -17,10 +19,10 @@ export interface WorkItem {
   /** A prize it won, shown after the event and year. */
   award?: string;
   tech: readonly string[];
-  poster: string;
-  /** Describes the poster, or the recording when there is one. */
-  alt: string;
-  video?: string;
+  /** At least one: the first is the thumbnail, and the rest follow it once the row is open. */
+  shots: readonly Shot[];
+  /** Names the strip of pictures: "Pictures of Dr. Paddle". */
+  picturesLabel: string;
   href?: string;
   /** The words on the link's button, by where it goes. */
   linkLabel: string;
@@ -42,6 +44,10 @@ interface Path {
 
 interface Flight extends Path {
   id: string;
+  /** The picture it carries: the first as a row opens, the one shown as it closes. */
+  poster: string;
+  /** The first picture, which fades in over the one shown as a row closes on another, to land as its thumbnail. */
+  fadeTo: string | null;
   /** Which of the two ghosts carries it: one for the row that opens, one for the row that closes. */
   ghost: 0 | 1;
   radius: readonly [number, number];
@@ -127,14 +133,25 @@ export function WorkAccordion({
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [flying, setFlying] = useState<ReadonlySet<string>>(() => new Set());
+  /** Which picture each project shows; a project opens on its first. */
+  const [shown, setShown] = useState<Readonly<Record<string, number>>>({});
 
   const root = useRef<HTMLDivElement>(null);
   const thumbs = useRef(new Map<string, HTMLElement>());
   const media = useRef(new Map<string, HTMLElement>());
+  /** The row of pictures inside each media box, which scrolls sideways when there are several. */
+  const tracks = useRef(new Map<string, HTMLElement>());
+  /**
+   * A picture pressed in the strip or the dots, until the pictures have scrolled to it: the ones passed on
+   * the way do not count as shown. A finger or a wheel on the pictures lets go of it.
+   */
+  const picking = useRef(new Map<string, number>());
   /** The event line under each title, and its place at the top of each description. */
   const titleLines = useRef(new Map<string, HTMLElement>());
   const panelLines = useRef(new Map<string, HTMLElement>());
   const ghosts = useRef<[HTMLDivElement | null, HTMLDivElement | null]>([null, null]);
+  /** In each ghost, the first picture, fading in as a row that showed another closes. */
+  const landings = useRef<[HTMLDivElement | null, HTMLDivElement | null]>([null, null]);
   const lineGhosts = useRef<[HTMLDivElement | null, HTMLDivElement | null]>([null, null]);
   const carrying = useRef<[string | null, string | null]>([null, null]);
   const frames = useRef<number[]>([]);
@@ -156,11 +173,52 @@ export function WorkAccordion({
     });
   }, [flying]);
 
+  // A project opens on its first picture, wherever it was left.
+  useLayoutEffect(() => {
+    const track = open ? tracks.current.get(open) : undefined;
+    if (track && track.scrollLeft !== 0) track.scrollLeft = 0;
+  }, [open]);
+
+  const show = (id: string, index: number) =>
+    setShown((current) => (current[id] === index ? current : { ...current, [id]: index }));
+
+  /** Scrolls a project's pictures to one, as its thumbnail or its dot is pressed. */
+  const pick = (id: string, index: number) => {
+    const track = tracks.current.get(id);
+    if (track) {
+      const left = index * track.clientWidth;
+      if (Math.abs(track.scrollLeft - left) > 1) {
+        picking.current.set(id, index);
+        track.scrollTo({ left, behavior: reducedMotion() ? "instant" : "smooth" });
+      }
+    }
+    show(id, index);
+  };
+
+  /** The picture that a swipe, or a pressed thumbnail, has brought into place. */
+  const settle = (id: string) => {
+    const track = tracks.current.get(id);
+    if (!track || track.clientWidth === 0) return;
+    const index = Math.round(track.scrollLeft / track.clientWidth);
+    const pressed = picking.current.get(id);
+    if (pressed !== undefined) {
+      if (index !== pressed) return;
+      picking.current.delete(id);
+    }
+    show(id, index);
+  };
+
+  const letGo = (id: string) => {
+    picking.current.delete(id);
+  };
+
   const fly = (flight: Flight) => {
     const ghost = ghosts.current[flight.ghost];
     const item = items.find((entry) => entry.id === flight.id);
     if (!ghost || !item) return;
-    ghost.style.backgroundImage = `url("${item.poster}")`;
+    ghost.style.backgroundImage = `url("${flight.poster}")`;
+    const landing = landings.current[flight.ghost];
+    if (landing) landing.style.backgroundImage = flight.fadeTo ? `url("${flight.fadeTo}")` : "none";
     carrying.current[flight.ghost] = flight.id;
     const line = flight.line;
     const lineGhost = lineGhosts.current[flight.ghost];
@@ -179,6 +237,7 @@ export function WorkAccordion({
       ghost.style.borderRadius = `${flight.radius[0] + (flight.radius[1] - flight.radius[0]) * p}px`;
       ghost.style.transform = `translate(${a.x + (target.x - a.x) * p}px, ${a.y + (target.y - a.y) * p}px)`;
       ghost.style.opacity = "1";
+      if (landing) landing.style.opacity = flight.fadeTo ? String(p) : "0";
       if (line && lineGhost && lineTarget) {
         const nextLine = line.to();
         if (nextLine.w >= 1) lineTarget = nextLine;
@@ -221,6 +280,14 @@ export function WorkAccordion({
     });
     carrying.current = [null, null];
 
+    const opening = next ? items.find((entry) => entry.id === next) : undefined;
+    if (next && opening) {
+      show(next, 0);
+      picking.current.delete(next);
+      // Its other pictures load now, so that each is there as it scrolls into view.
+      for (const shot of opening.shots.slice(1)) new window.Image().src = shot.poster;
+    }
+
     const box = root.current;
     if (!box || reducedMotion()) {
       setOpen(next);
@@ -238,15 +305,37 @@ export function WorkAccordion({
     const flights: Flight[] = [];
     const nextThumb = next ? thumbs.current.get(next) : undefined;
     const nextMedia = next ? media.current.get(next) : undefined;
-    if (next && nextThumb && nextMedia) {
-      const line = path(titleLines.current.get(next), panelLines.current.get(next));
-      flights.push({ id: next, ghost: 0, from: rect(nextThumb), to: () => rect(nextMedia), radius: [6, 10], ms: OPEN_MS, line });
+    if (opening && nextThumb && nextMedia) {
+      const line = path(titleLines.current.get(opening.id), panelLines.current.get(opening.id));
+      flights.push({
+        id: opening.id,
+        ghost: 0,
+        poster: opening.shots[0].poster,
+        fadeTo: null,
+        from: rect(nextThumb),
+        to: () => rect(nextMedia),
+        radius: [6, 10],
+        ms: OPEN_MS,
+        line,
+      });
     }
     const previousThumb = previous ? thumbs.current.get(previous) : undefined;
     const previousMedia = previous ? media.current.get(previous) : undefined;
-    if (previous && previousThumb && previousMedia) {
-      const line = path(panelLines.current.get(previous), titleLines.current.get(previous));
-      flights.push({ id: previous, ghost: 1, from: rect(previousMedia), to: () => rect(previousThumb), radius: [10, 6], ms: CLOSE_MS, line });
+    const closing = previous ? items.find((entry) => entry.id === previous) : undefined;
+    if (closing && previousThumb && previousMedia) {
+      const line = path(panelLines.current.get(closing.id), titleLines.current.get(closing.id));
+      const at = Math.min(shown[closing.id] ?? 0, closing.shots.length - 1);
+      flights.push({
+        id: closing.id,
+        ghost: 1,
+        poster: closing.shots[at].poster,
+        fadeTo: at > 0 ? closing.shots[0].poster : null,
+        from: rect(previousMedia),
+        to: () => rect(previousThumb),
+        radius: [10, 6],
+        ms: CLOSE_MS,
+        line,
+      });
     }
 
     setOpen(next);
@@ -255,11 +344,13 @@ export function WorkAccordion({
   };
 
   return (
-    <div ref={root} className="relative max-w-160 [--thumb:clamp(64px,12vw,96px)]">
+    <div ref={root} className="@container relative max-w-160 [--thumb:clamp(64px,12vw,96px)]">
       <Accordion value={open ? [open] : []} onValueChange={change} hiddenUntilFound className="border-y border-white/8">
         {items.map((item) => {
           const isOpen = open === item.id;
           const isFlying = flying.has(item.id);
+          const many = item.shots.length > 1;
+          const at = Math.min(shown[item.id] ?? 0, item.shots.length - 1);
           return (
             <AccordionItem key={item.id} value={item.id} className="border-white/8">
               <AccordionPrimitive.Header className="m-0">
@@ -282,7 +373,7 @@ export function WorkAccordion({
                           thumbs.current.delete(item.id);
                         };
                       }}
-                      src={item.poster}
+                      src={item.shots[0].poster}
                       alt=""
                       width={960}
                       height={540}
@@ -345,31 +436,85 @@ export function WorkAccordion({
                 )}
               >
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] items-start gap-x-7 gap-y-5 pt-1 pb-7.5">
-                  <div
-                    ref={(element) => {
-                      if (element) media.current.set(item.id, element);
-                      return () => {
-                        media.current.delete(item.id);
-                      };
-                    }}
-                    className={cn(
-                      "relative aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0c] outline-1 -outline-offset-1 outline-white/10",
-                      isFlying && "opacity-0",
-                    )}
-                  >
-                    <Image src={item.poster} alt={item.alt} fill unoptimized className="object-cover" />
-                    {isOpen && !isFlying && item.video && (
-                      <video
-                        ref={playMuted}
-                        src={item.video}
-                        poster={item.poster}
-                        aria-hidden
-                        muted
-                        loop
-                        playsInline
-                        preload="auto"
-                        className="absolute inset-0 size-full object-cover"
-                      />
+                  <div className="flex min-w-0 flex-col">
+                    <div
+                      ref={(element) => {
+                        if (element) media.current.set(item.id, element);
+                        return () => {
+                          media.current.delete(item.id);
+                        };
+                      }}
+                      className={cn(
+                        "relative aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0c] outline-1 -outline-offset-1 outline-white/10",
+                        isFlying && "opacity-0",
+                      )}
+                    >
+                      {/* Several pictures sit side by side and scroll; a swipe here is theirs, not the tabs'. */}
+                      <div
+                        ref={(element) => {
+                          if (element) tracks.current.set(item.id, element);
+                          return () => {
+                            tracks.current.delete(item.id);
+                          };
+                        }}
+                        data-own-swipe={many ? "" : undefined}
+                        onScroll={many ? () => settle(item.id) : undefined}
+                        onScrollEnd={
+                          many
+                            ? () => {
+                                letGo(item.id);
+                                settle(item.id);
+                              }
+                            : undefined
+                        }
+                        onPointerDown={many ? () => letGo(item.id) : undefined}
+                        onWheel={many ? () => letGo(item.id) : undefined}
+                        className={cn(
+                          "absolute inset-0 flex",
+                          many
+                            ? "snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                            : "overflow-hidden",
+                        )}
+                      >
+                        {item.shots.map((shot, index) => (
+                          <div key={shot.poster} className="relative h-full w-full flex-none snap-start snap-always">
+                            <Image src={shot.poster} alt={shot.alt} fill unoptimized className="object-cover" />
+                            {isOpen && !isFlying && index === at && shot.video && (
+                              <video
+                                ref={playMuted}
+                                src={shot.video}
+                                poster={shot.poster}
+                                aria-hidden
+                                muted
+                                loop
+                                playsInline
+                                preload="auto"
+                                className="absolute inset-0 size-full object-cover"
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    {many && (
+                      <>
+                        <Filmstrip
+                          shots={item.shots}
+                          at={at}
+                          label={item.picturesLabel}
+                          onPick={(index) => pick(item.id, index)}
+                          // The panel is two columns from 588px on (two of 280 and the 28 between): the strip
+                          // there, the dots below it, where the picture takes the whole width.
+                          className={cn("mt-[5px] hidden @min-[588px]:flex", enters(isOpen))}
+                        />
+                        <Dots
+                          shots={item.shots}
+                          at={at}
+                          label={item.picturesLabel}
+                          onPick={(index) => pick(item.id, index)}
+                          className={cn("mt-0.5 flex @min-[588px]:hidden", enters(isOpen))}
+                        />
+                      </>
                     )}
                   </div>
                   <div className="flex min-w-0 flex-col gap-3.5">
@@ -427,7 +572,14 @@ export function WorkAccordion({
           }}
           aria-hidden
           className="pointer-events-none absolute top-0 left-0 z-10 size-0 bg-[#0b0b0c] bg-cover bg-center opacity-0 will-change-transform"
-        />
+        >
+          <div
+            ref={(element) => {
+              landings.current[index] = element;
+            }}
+            className="absolute inset-0 rounded-[inherit] bg-cover bg-center opacity-0"
+          />
+        </div>
       ))}
       {([0, 1] as const).map((index) => (
         <div

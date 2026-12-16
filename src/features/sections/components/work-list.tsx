@@ -12,6 +12,10 @@ export function WorkList({ entries, locale }: { entries: readonly WorkEntry[]; l
       labels={{ builtWith: t.builtWith }}
       items={entries.map((entry) => {
         const title = entry.title[locale];
+        const shots = [
+          { poster: entry.poster, alt: entry.video ? t.recording(title) : t.still(title), video: entry.video },
+          ...(entry.gallery ?? []).map((shot) => ({ poster: shot.poster, alt: shot.alt[locale] })),
+        ];
         return {
           id: entry.id,
           title,
@@ -19,9 +23,8 @@ export function WorkList({ entries, locale }: { entries: readonly WorkEntry[]; l
           meta: entry.meta[locale],
           award: entry.award?.[locale],
           tech: entry.tech,
-          poster: entry.poster,
-          alt: entry.video ? t.recording(title) : t.still(title),
-          video: entry.video,
+          shots: shots.map((shot, index) => ({ ...shot, label: t.show(index + 1, shots.length) })),
+          picturesLabel: t.pictures(title),
           href: entry.href,
           linkLabel: t.link[entry.link ?? "github"],
           note: entry.note?.[locale],

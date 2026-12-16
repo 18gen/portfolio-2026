@@ -25,6 +25,9 @@ export const MESSAGES = {
       },
       recording: (title: string) => `Screen recording of ${title}`,
       still: (title: string) => `Screenshot of ${title}`,
+      // The strip of pictures under an open project, and each picture's button in it.
+      pictures: (title: string) => `Pictures of ${title}`,
+      show: (n: number, of: number) => `Show picture ${n} of ${of}`,
     },
     articles: { newTab: "(opens in a new tab)" },
     experience: {
@@ -83,6 +86,8 @@ export const MESSAGES = {
       },
       recording: (title: string) => `${title}の画面録画`,
       still: (title: string) => `${title}のスクリーンショット`,
+      pictures: (title: string) => `${title}の写真`,
+      show: (n: number, of: number) => `${n}枚目を表示（全${of}枚）`,
     },
     articles: { newTab: "（新しいタブで開きます）" },
     experience: {

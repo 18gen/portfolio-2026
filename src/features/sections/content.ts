@@ -61,12 +61,22 @@ export interface WorkEntry extends Entry {
   poster: string;
   /** A short silent loop in /public, played once the row is open. It starts on the poster's frame. */
   video?: string;
+  /** More pictures after the poster (or its loop), in the order they are shown. */
+  gallery?: readonly WorkShot[];
   /** The source code, or the project's page elsewhere. */
   href?: string;
   /** What `href` leads to, which names its button: the source on GitHub when left out. */
   link?: WorkLink;
   /** Shown instead of a link when the source cannot be shared. */
   note?: Localized;
+}
+
+/** A picture after the first in a project's gallery. */
+export interface WorkShot {
+  /** A 16:9 still in /public. */
+  poster: string;
+  /** What it shows, for someone who cannot see it. */
+  alt: Localized;
 }
 
 /** Where a project's link goes besides GitHub. */
@@ -219,6 +229,12 @@ export const WORK: readonly WorkEntry[] = [
     meta: { en: "CS480/497 project · University of Waterloo · 2026", ja: "CS480/497 プロジェクト · ウォータールー大学 · 2026" },
     tech: ["Swift", "SwiftUI", "Vision", "Core ML", "OpenAI API"],
     poster: "/work/my-pharmacist.jpg",
+    gallery: [
+      {
+        poster: "/work/my-pharmacist-dashboard.jpg",
+        alt: { en: "The pharmacy's dashboard, with a week of doses for each patient", ja: "薬局向けのダッシュボード。患者さんごとに1週間の服薬が並ぶ" },
+      },
+    ],
     href: "https://github.com/18gen/my-pharmacist",
   },
   {
@@ -231,6 +247,14 @@ export const WORK: readonly WorkEntry[] = [
     meta: { en: "UofTHacks 13 · 2026", ja: "UofTHacks 13 · 2026" },
     tech: ["Next.js", "FastAPI", "Gemini", "LangGraph", "Mapbox"],
     poster: "/work/communify.jpg",
+    video: "/work/communify.mp4",
+    gallery: [
+      {
+        poster: "/work/communify-problem.jpg",
+        alt: { en: "The problem: no one knows whose job it is to fix a broken sidewalk", ja: "課題：壊れた歩道を誰が直すのか、誰にもわからない" },
+      },
+      { poster: "/work/communify-architecture.jpg", alt: { en: "How Communify is built", ja: "Communify のしくみ" } },
+    ],
     href: "https://github.com/shauraya-mohan/uofthacks-13",
   },
   {
@@ -243,6 +267,8 @@ export const WORK: readonly WorkEntry[] = [
     meta: { en: "ElevenLabs Worldwide Hackathon, Tokyo · 2025", ja: "ElevenLabs Worldwide Hackathon 東京 · 2025" },
     tech: ["Next.js", "ElevenLabs", "Mapbox", "Clerk"],
     poster: "/work/lost-in-japan.jpg",
+    video: "/work/lost-in-japan.mp4",
+    gallery: [{ poster: "/work/lost-in-japan-call.jpg", alt: { en: "The AI's call on a laptop", ja: "ノートPCにかかってきたAIからの電話" } }],
     href: "https://github.com/18gen/lost-in-japan",
   },
   {
@@ -256,6 +282,22 @@ export const WORK: readonly WorkEntry[] = [
     award: { en: "1st place", ja: "優勝" },
     tech: ["Python", "FastAPI", "PaddleOCR", "Google Calendar API"],
     poster: "/work/dr-paddle.jpg",
+    gallery: [
+      {
+        poster: "/work/dr-paddle-calendar.jpg",
+        alt: { en: "Each dose as a reminder in Google Calendar", ja: "Googleカレンダーに入った、飲む時間ごとのリマインダー" },
+      },
+      { poster: "/work/dr-paddle-building.jpg", alt: { en: "Building it during the hackathon", ja: "ハッカソン中に開発しているところ" } },
+      {
+        poster: "/work/dr-paddle-pitch.jpg",
+        alt: { en: "Showing the demo on a phone in the final presentation", ja: "最終発表で、スマホでデモを見せているところ" },
+      },
+      {
+        poster: "/work/dr-paddle-demo.jpg",
+        alt: { en: "Presenting the reminders it made in Google Calendar", ja: "Googleカレンダーに入ったリマインダーを見せながら発表しているところ" },
+      },
+      { poster: "/work/dr-paddle-winners.jpg", alt: { en: "Everyone at the hackathon after the awards", ja: "表彰のあとの参加者の集合写真" } },
+    ],
     href: "https://github.com/fdb02983rhy/ERNIE-AI-hackathon-2025",
   },
   {
@@ -292,6 +334,8 @@ export const WORK: readonly WorkEntry[] = [
     meta: { en: "UofTHacks 12 · 2025", ja: "UofTHacks 12 · 2025" },
     tech: ["Next.js", "Python", "YOLOv8", "OpenAI API", "Coqui TTS"],
     poster: "/work/suikawari.jpg",
+    video: "/work/suikawari.mp4",
+    gallery: [{ poster: "/work/suikawari-how.jpg", alt: { en: "How Suikawari is built", ja: "Suikawari のしくみ" } }],
     href: "https://github.com/BennyWu1210/suikawari",
   },
   {

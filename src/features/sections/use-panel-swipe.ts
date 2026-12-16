@@ -30,8 +30,12 @@ const LATELY = 100;
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Touches that something inside takes for itself, such as ⊕, which is touch-none. */
-const ownTouch = (target: EventTarget) => target instanceof Element && target.closest(".touch-none") !== null;
+/**
+ * Touches that something inside takes for itself: ⊕, which is touch-none, and a project's pictures, which
+ * scroll sideways on their own (data-own-swipe). Past the last picture a swipe does not change the tab.
+ */
+const ownTouch = (target: EventTarget) =>
+  target instanceof Element && target.closest(".touch-none, [data-own-swipe]") !== null;
 
 /** Takes back what a swipe set on a panel, so its own classes place it again. */
 function handBack(panel: HTMLElement | undefined) {
