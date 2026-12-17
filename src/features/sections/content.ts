@@ -524,12 +524,12 @@ export const WORK: readonly WorkEntry[] = [
     id: "caitlyn",
     title: { en: "Caitlyn", ja: "Caitlyn" },
     summary: {
-      en: "A ray tracer a student team is writing from scratch in C++ to render a short film, following each ray of light as it bounces.",
-      ja: "学生チームがC++でゼロから作るレイトレーサー。跳ね返る光を一本ずつ追いかけて、短編映画の映像を描きます。",
+      en: "A C++ path tracer that simulates light, shadows, and reflections in 3D scenes.",
+      ja: "光の反射や屈折、影をシミュレーションする、C++で開発した3Dレンダラー",
     },
-    meta: { en: "Team Project · Waterloo", ja: "ウォータールー大学のチーム" },
+    meta: { en: "Group Project · Waterloo", ja: "グループプロジェクト · ウォータールー大学" },
     year: 2024,
-    tech: ["C++", "CMake", "Docker"],
+    tech: ["C++", "CMake", "Docker", "Computer Graphics"],
     poster: "/work/caitlyn.jpg",
     posterAlt: {
       en: "Coloured, glass and mirror spheres on a floor, rendered by Caitlyn",
