@@ -26,10 +26,15 @@ export interface ContactCopy {
 /** As tall as the tabs. */
 const BOX = "flex h-9 items-center gap-2 text-sm font-medium transition-colors";
 
+/** Where the address shows plainly beside the profile (Tailwind's lg), on a computer. */
+const WIDE = "(min-width: 64rem)";
+
 /**
  * The two ways a recruiter gets in touch: the résumé, which opens in a new tab, and the email address,
  * which opens the mail app, with a button beside it that copies it, for anyone whose browser has no mail
- * app set up.
+ * app set up. On a computer the address itself copies too as it opens the mail app: many there use mail in
+ * the browser, where a mailto link can do nothing at all, and this way pressing it always shows something
+ * ("Copied"). Phones open their mail app reliably, so there it only does that.
  * From lg the address and its copy button, plain and always there; the résumé is then a picture of its
  * first page, under them (ResumePreview). Below lg a row of two plain buttons, Résumé and Email; Email
  * opens that same address and copy button as a popup above the row, which closes on a second tap, a tap
@@ -63,12 +68,9 @@ export function ContactLinks({ email, resume, copy }: { email: string; resume: s
     };
   }, [open]);
 
-  const copyLabel: HoverLabelContent =
-    note === "copied"
-      ? { title: copy.hover.copied, detail: email, mono: true }
-      : note === "failed"
-        ? { title: copy.hover.failed }
-        : copy.hover.copy;
+  // Once copied, by either, the label over both says so.
+  const noted: HoverLabelContent | null =
+    note === "copied" ? { title: copy.hover.copied, detail: email, mono: true } : note === "failed" ? { title: copy.hover.failed } : null;
 
   return (
     // Pulled left by the buttons' padding, so their first icon lines up with the name.
@@ -111,7 +113,11 @@ export function ContactLinks({ email, resume, copy }: { email: string; resume: s
       >
         <HoverLabelTrigger
           handle={hoverLabel}
-          payload={copy.hover.mail}
+          payload={noted ?? copy.hover.mail}
+          closeOnClick={false}
+          onClick={() => {
+            if (window.matchMedia(WIDE).matches) void copyText(email);
+          }}
           render={
             <a
               href={`mailto:${email}`}
@@ -126,10 +132,10 @@ export function ContactLinks({ email, resume, copy }: { email: string; resume: s
           <Mail aria-hidden className="hidden size-4 flex-none lg:block" />
           <span className="truncate">{email}</span>
         </HoverLabelTrigger>
-        {/* Its label stays open when pressed, to say the address was copied. */}
+        {/* Its label stays open when pressed, as the address's does, to say the address was copied. */}
         <HoverLabelTrigger
           handle={hoverLabel}
-          payload={copyLabel}
+          payload={noted ?? copy.hover.copy}
           closeOnClick={false}
           type="button"
           onClick={() => void copyText(email)}
