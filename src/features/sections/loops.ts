@@ -9,29 +9,71 @@ import { prefersReducedMotion } from "@/lib/motion";
  * fetched only as its row opens: a few megabytes of loops nobody may open are not worth a phone's data. A
  * loop wanted now goes ahead of any queue.
  *
- * Until a loop is in memory its poster, which is the loop's first frame, stands in for it.
+ * Until a loop is in memory its poster, which is the loop's first frame, stands in for it, and how much of
+ * it has arrived is known (useLoopProgress), for the open row to show.
  */
 
 /** Each loop's playable address: an object URL, or the file itself when fetching it failed. */
 let ready: ReadonlyMap<string, string> = new Map();
+/** How much of each loop on its way has arrived, 0 to 1; a loop whose size is not known is left out. */
+const progress = new Map<string, number>();
 const fetching = new Map<string, Promise<void>>();
 const listeners = new Set<() => void>();
 const queue: string[] = [];
 let draining = false;
+let frame = 0;
+
+function notify() {
+  for (const listener of listeners) listener();
+}
 
 function settle(file: string, src: string) {
+  progress.delete(file);
   ready = new Map(ready).set(file, src);
-  for (const listener of listeners) listener();
+  notify();
+}
+
+/** Progress is told at most once a frame: the pieces of a download come far faster than that. */
+function report(file: string, fraction: number | null) {
+  if (fraction === null) progress.delete(file);
+  else progress.set(file, fraction);
+  if (typeof requestAnimationFrame !== "function") return notify();
+  if (!frame) {
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      notify();
+    });
+  }
+}
+
+/**
+ * Reads a response's body to the end, telling how much of it has arrived as each piece comes, as long as
+ * the server said how large it is; otherwise it is read whole and nothing is told.
+ */
+export async function readWithProgress(response: Response, onProgress: (fraction: number) => void): Promise<Blob> {
+  const total = Number(response.headers.get("content-length"));
+  if (!response.body || !(total > 0)) return response.blob();
+  const reader = response.body.getReader();
+  const pieces: BlobPart[] = [];
+  let received = 0;
+  for (let piece = await reader.read(); !piece.done; piece = await reader.read()) {
+    pieces.push(piece.value);
+    received += piece.value.byteLength;
+    onProgress(Math.min(received / total, 1));
+  }
+  return new Blob(pieces, { type: response.headers.get("content-type") ?? "" });
 }
 
 /** Fetches one loop into memory, once; a failure leaves the browser to stream the file itself. */
 export function fetchLoop(file: string, priority: RequestPriority = "low"): Promise<void> {
   const known = fetching.get(file);
   if (known) return known;
+  report(file, 0);
   const job = fetch(file, { priority })
     .then((response) => {
       if (!response.ok) throw new Error(`${file}: ${response.status}`);
-      return response.blob();
+      if (!response.headers.get("content-length")) report(file, null);
+      return readWithProgress(response, (fraction) => report(file, fraction));
     })
     .then(
       (blob) => settle(file, URL.createObjectURL(blob)),
@@ -122,11 +164,25 @@ function subscribe(listener: () => void) {
 
 const NONE: ReadonlyMap<string, string> = new Map();
 
-/** The loops ready to play, by file. */
+/** The loops ready to play, by file. Only a loop becoming ready changes it, not progress on the way. */
 export function useLoops(): ReadonlyMap<string, string> {
   return useSyncExternalStore(
     subscribe,
     () => ready,
     () => NONE,
+  );
+}
+
+/** How much of a loop has arrived: 1 once it is ready, 0 to 1 on its way, null when not asked for or of unknown size. */
+export function loopProgress(file: string): number | null {
+  return ready.has(file) ? 1 : (progress.get(file) ?? null);
+}
+
+/** loopProgress, kept up to date; only what uses it is drawn again as a loop arrives. */
+export function useLoopProgress(file: string): number | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => loopProgress(file),
+    () => null,
   );
 }

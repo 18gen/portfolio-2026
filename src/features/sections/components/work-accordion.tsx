@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { queueLoops, useLoops, wantLoop } from "../loops";
 import { usePanelActive } from "../panel-active";
 import { backgroundOf, PANEL_SIZES, panelPicture, THUMB_SIZES, warmPanelPicture } from "../work-pictures";
+import { LoopProgress } from "./loop-progress";
 import { TechChips } from "./tech-chips";
 import { Dots, Filmstrip, type Shot } from "./work-gallery";
 
@@ -584,6 +585,8 @@ export function WorkAccordion({
                                     className="absolute inset-0 size-full object-cover"
                                   />
                                 )}
+                                {/* Over the loop, so it can fade as the loop begins. */}
+                                {isOpen && !isFlying && index === at && shot.video && <LoopProgress file={shot.video} />}
                               </div>
                             ))}
                           </div>
