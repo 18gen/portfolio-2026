@@ -1,6 +1,5 @@
 import Image from "next/image";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { Locale } from "@/features/i18n/locale";
 import { MESSAGES } from "@/features/i18n/messages";
 import { cn } from "@/lib/utils";
@@ -45,7 +44,8 @@ export function ProfileHeader({
       <HoverLabelProvider>
         {corner && <div className="absolute top-0 right-0">{corner}</div>}
         <div className="flex min-w-0 flex-col items-start gap-4 lg:gap-5">
-          <Avatar className="size-20 after:border-white/15 lg:size-28">
+          {/* A plain circle, drawn on the server: nothing here needs the browser. The ring is drawn over the photo. */}
+          <span className="relative flex size-20 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-white/15 after:mix-blend-lighten lg:size-28">
             {profile.photo ? (
               <Image
                 src={profile.photo}
@@ -56,11 +56,11 @@ export function ProfileHeader({
                 className="rounded-full object-cover"
               />
             ) : (
-              <AvatarFallback className="bg-white/10 text-[length:calc(13px*var(--phone-zoom))] font-medium tracking-wide text-foreground">
+              <span className="flex size-full items-center justify-center rounded-full bg-white/10 text-[length:calc(13px*var(--phone-zoom))] font-medium tracking-wide text-foreground">
                 {profile.initials}
-              </AvatarFallback>
+              </span>
             )}
-          </Avatar>
+          </span>
           <div className="flex min-w-0 flex-col gap-1.5 self-stretch">
             {/* The name keeps its place under the photo: the pinned copy below lg is drawn exactly over it. What
                 is beside it takes no more height than the name's line (negative margins), so the name stays put. */}
