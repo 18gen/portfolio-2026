@@ -73,8 +73,11 @@ function vars(values: Record<`--${string}`, string>): CSSProperties {
 /** A start row's height, and how far down it its point sits: the same on every screen. */
 const START_HEIGHT = 32;
 const START_NY = 16;
-/** How far above the end of its line a point's dot must stay: the curve's 8px, the dot's 6 and a little air. */
-const DOT_CLEAR = 20;
+/**
+ * How far a job's line runs on past the last thing set beside it, a point's dot or its photos, before it
+ * curves back into main: the curve's 8px and a little air.
+ */
+const LINE_CLEAR = 14;
 /** What is left between an open job's words and the next row that has words of its own. */
 const AIR = 8;
 
@@ -82,7 +85,7 @@ const AIR = 8;
 interface Below {
   /** Space with no words in it: the job's own gap, and the start rows after it, up to the next row that has words. */
   room: number;
-  /** Where its line stops being free to carry dots: its own start, or a later job's start whose curve crosses it. */
+  /** Where its line stops being free to run beside the words: its own start, or a later job's start whose curve crosses it. */
   lineEnds: number;
 }
 
@@ -106,10 +109,10 @@ function spaceBelow(items: readonly TimelineItem[]): Map<string, Below> {
   return below;
 }
 
-/** An open job's words, as laid out: how tall they are, and how far down the last point's dot sits. */
+/** An open job's words, as laid out: how tall they are, and how far down its line must reach beside them. */
 interface Measured {
   height: number;
-  lastDot: number;
+  reach: number;
 }
 
 /**
@@ -146,10 +149,13 @@ export function ExperienceTimeline({
     const measure = () => {
       const next: Record<string, Measured> = {};
       for (const [job, panel] of panels.current) {
-        const top = panel.getBoundingClientRect().top;
-        const dots = panel.querySelectorAll("[data-dot]");
-        const last = dots[dots.length - 1]?.getBoundingClientRect();
-        next[job] = { height: panel.offsetHeight, lastDot: last ? last.top + last.height / 2 - top : 0 };
+        const box = panel.getBoundingClientRect();
+        // Read on screen, then the tabs' motion undone: a panel sliding in is drawn a little scaled.
+        const scale = panel.offsetHeight > 0 && box.height > 0 ? box.height / panel.offsetHeight : 1;
+        const beside = [...panel.querySelectorAll("[data-beside-line]")].map(
+          (mark) => (mark.getBoundingClientRect().bottom - box.top) / scale,
+        );
+        next[job] = { height: panel.offsetHeight, reach: beside.length > 0 ? Math.max(...beside) + LINE_CLEAR : 0 };
       }
       setMeasured(next);
     };
@@ -158,12 +164,15 @@ export function ExperienceTimeline({
     return () => observer.disconnect();
   }, []);
 
-  /** How far an open job's words run down beside the rows after it: never so far that a dot leaves its line. */
+  /**
+   * How far an open job's words run down beside the rows after it: never so far that its line ends before
+   * what is set beside it, so a dot never leaves its line and the line shows where the job's photos end.
+   */
   const overlap = (job: string): number => {
     const size = measured[job];
     const space = below.get(job);
     if (!size || !space) return 0;
-    const free = space.lineEnds + size.height - size.lastDot - DOT_CLEAR;
+    const free = space.lineEnds + size.height - size.reach;
     return Math.max(0, Math.min(size.height, space.room - AIR, free));
   };
 
@@ -218,7 +227,7 @@ export function ExperienceTimeline({
             const buttonId = `${id}-${item.job}`;
             const panelId = `${buttonId}-panel`;
             return (
-              <li key={item.key} className={cn(ROW, item.logo ? NY_TILE : NY_TEXT)} {...pointing(item.job)}>
+              <li key={item.key} className={cn(ROW, NY)} {...pointing(item.job)}>
                 <span aria-hidden className={cn(GUTTER, FADE)} style={{ color: item.color, opacity: textOpacity(item.job) }}>
                   {item.date}
                 </span>
@@ -307,7 +316,7 @@ export function ExperienceTimeline({
                             <li key={text} className={cn(BODY, "relative py-2 text-[#e6edf3]")}>
                               <span
                                 aria-hidden
-                                data-dot=""
+                                data-beside-line=""
                                 className="absolute top-5 size-3 -translate-y-1/2 rounded-full shadow-[0_0_0_2px_#000] @md:top-[21px]"
                                 style={{
                                   left: `calc(${laneX(item.lane)} - var(--gw) - var(--gap) - var(--indent) - 6px)`,
@@ -329,7 +338,7 @@ export function ExperienceTimeline({
 
           if (item.kind === "school") {
             return (
-              <li key={item.key} className={cn(ROW, item.logo ? NY_TILE : NY_TEXT)}>
+              <li key={item.key} className={cn(ROW, NY)}>
                 <span className={cn(GUTTER, "text-muted-foreground")}>{item.date}</span>
                 {graph}
                 <div className="min-w-0 py-2" style={{ paddingBottom: item.space + 8 }}>
@@ -349,7 +358,7 @@ export function ExperienceTimeline({
           }
 
           return (
-            <li key={item.key} className={cn(ROW, NY_TEXT)}>
+            <li key={item.key} className={cn(ROW, NY)}>
               <span className={cn(GUTTER, "text-[#6e7681]")}>{item.date}</span>
               {graph}
               <div className="min-w-0 py-2" style={{ paddingBottom: item.space + 8 }}>
@@ -366,11 +375,10 @@ export function ExperienceTimeline({
 
 const ROW = "grid grid-cols-[var(--gw)_minmax(0,1fr)] gap-x-(--gap) @md:grid-cols-[var(--gut)_var(--gw)_minmax(0,1fr)]";
 /**
- * Where a row's point sits: narrow, beside the dates across its top (8px down, then half of 18px);
- * from @md, beside the middle of its logo or its first line.
+ * Where a row's point sits, the same on every screen: 8px down, then half of the 18px node. Narrow, that is
+ * beside the dates across the top of the row; from @md, the node's top is level with the logo's and the title's.
  */
-const NY_TILE = "[--ny:17px] @md:[--ny:28px]";
-const NY_TEXT = "[--ny:17px] @md:[--ny:21.5px]";
+const NY = "[--ny:17px]";
 /** The date column, from @md. */
 const GUTTER = "hidden pt-[calc(var(--ny)-10px)] text-right font-mono text-[13px] leading-5 font-medium whitespace-nowrap @md:block";
 /** Narrower than @md, the dates run across the top of the row instead. */

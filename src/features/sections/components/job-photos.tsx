@@ -52,7 +52,8 @@ export function JobPhotos({ photos, label }: { photos: readonly JobPhotoItem[]; 
 
   return (
     // Sized so the next photo always shows only in part: about 1.3 photos fit on a phone, 1.8 on a wide screen.
-    <div className="group/photos relative mt-1.5 [--photo-h:120px] @md:[--photo-h:160px]">
+    // data-beside-line: the job's line in the timeline runs on until past the photos.
+    <div data-beside-line="" className="group/photos relative mt-1.5 [--photo-h:120px] @md:[--photo-h:160px]">
       <div
         ref={track}
         role="region"
