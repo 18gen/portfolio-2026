@@ -58,8 +58,12 @@ export function ExperienceList({ experience, locale }: { experience: Experience;
           tech: entry.tech,
           points: entry.points[locale],
           logo: entry.logo,
-          photos: entry.photos?.map((photo) => ({ src: photo.src, alt: photo.alt[locale] })),
-          photosLabel: t.photos(entry.org[locale]),
+          photos: entry.photos?.map((photo, index, all) => ({
+            src: photo.src,
+            alt: photo.alt[locale],
+            label: t.photo(index + 1, all.length),
+          })),
+          photosCopy: { label: t.photos(entry.org[locale]), previous: t.previous, next: t.next },
         };
       }
       case "start":
