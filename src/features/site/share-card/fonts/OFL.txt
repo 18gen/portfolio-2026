@@ -1,4 +1,4 @@
-Geist, Geist Mono: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+Geist: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 Noto Sans JP: Copyright 2014-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 
 The fonts in this folder are cut down to the few characters the share card can show (with fontTools'

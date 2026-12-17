@@ -39,7 +39,7 @@ The facts are also published as plain text:
 
 Ask AI opens on hover or click: ask ChatGPT with a prepared question, copy the same question for Claude, or open /ai.
 
-A link to any page, shared in Slack, LINE, X or anywhere else, shows a **share card**: the photo, the name and the headline, white on black, with the domain at the foot, one for each language (`opengraph-image.tsx` in `(en)` and `(ja)/ja`, drawn by `src/features/site/share-card/` at build time). Its fonts are cut down to the characters it can show; a new kanji in the Japanese name or headline needs them cut again (`glyphs.ts` says how, and a test fails until then).
+A link to any page, shared in Slack, LINE, X or anywhere else, shows a **share card**: the round photo in the middle, a heartbeat running into it and a git branch running out of it, the name and the headline below, white on black, one for each language (`opengraph-image.tsx` in `(en)` and `(ja)/ja`, drawn by `src/features/site/share-card/` at build time). Its fonts are cut down to the characters it can show; a new kanji in the Japanese name or headline needs them cut again (`glyphs.ts` says how, and a test fails until then).
 
 ## Setup
 
