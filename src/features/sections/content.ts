@@ -236,7 +236,7 @@ export const EXPERIENCE: Experience = {
     },
     {
       id: "waterloo",
-      name: { en: "Waterloo", ja: "ウォータールー大学" },
+      name: { en: "University of Waterloo", ja: "ウォータールー大学" },
       detail: { en: "Computer Science · Ontario, Canada", ja: "コンピュータサイエンス · カナダ・オンタリオ州" },
       at: "2027-04",
       status: "graduating",
@@ -306,8 +306,8 @@ export const WORK: readonly WorkEntry[] = [
     id: "hibikey",
     title: { en: "Hibikey", ja: "Hibikey" },
     summary: {
-      en: "A keyboard that writes across languages. It explains the message you got, rewrites your reply in the tone you pick, and takes edits like \"a bit more formal\", all without leaving the chat.",
-      ja: "AI翻訳キーボード。届いたメッセージの意味を説明し、自分の返事を選んだトーンに書き換え、「もう少し丁寧に」のような指示にも応えます。翻訳アプリとチャットを行き来する必要はありません。",
+      en: "An AI keyboard that translates messages and adjusts the tone of your replies without leaving the chat.",
+      ja: "AI翻訳キーボード。チャット画面のまま、メッセージを翻訳したり、返信の口調を変えたりできます。",
     },
     meta: { en: "Shipped on the App Store", ja: "App Storeで公開" },
     year: 2026,
