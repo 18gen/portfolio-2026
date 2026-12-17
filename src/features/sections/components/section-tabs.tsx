@@ -36,8 +36,7 @@ const TAB_MOTION = "duration-[var(--tab-time,380ms)] ease-[var(--tab-ease,var(--
 const BAND_MAX = 12;
 
 /** How far the panels have slid under the tab row: 0 at rest, where they begin one gap below it. */
-function depthUnder(root: HTMLElement, bar: HTMLElement, panels: HTMLElement): number {
-  const gap = Number.parseFloat(getComputedStyle(root).rowGap);
+function depthUnder(bar: HTMLElement, panels: HTMLElement, gap: number): number {
   return bar.getBoundingClientRect().bottom + gap - panels.getBoundingClientRect().top;
 }
 
@@ -195,13 +194,16 @@ export function SectionTabs({
   /** The row's sizes while a swipe drags it, measured as it begins. */
   const scrub = useRef<TabSizes | null>(null);
   const ownMotion = useRef(0);
+  /** The gap between the tab row and the panels, which changes only with the window's width. */
+  const gap = useRef(0);
+
+  const depth = () => (bar.current && panels.current ? depthUnder(bar.current, panels.current, gap.current) : 0);
 
   // Past the top of the panels, a new tab would open part-way down (or on blank space if it is
   // shorter): bring its start back up under the stuck tab row.
   const showPanelStart = () => {
-    if (!root.current || !bar.current || !panels.current) return;
-    const depth = depthUnder(root.current, bar.current, panels.current);
-    if (depth > 0.5) window.scrollBy({ top: -depth, behavior: "instant" });
+    const under = depth();
+    if (under > 0.5) window.scrollBy({ top: -under, behavior: "instant" });
   };
 
   const select = (next: string) => {
@@ -272,7 +274,7 @@ export function SectionTabs({
     panels,
     index,
     count: sections.length,
-    depth: () => (root.current && bar.current && panels.current ? depthUnder(root.current, bar.current, panels.current) : 0),
+    depth,
     onFollow: followSwipe,
     onLetGo: letGo,
     onSwipe: (next) => {
@@ -283,25 +285,34 @@ export function SectionTabs({
     },
   });
 
-  // The band grows with the first pixels the panels slide under the row, so nothing changes at rest.
+  // The band grows with the first pixels the panels slide under the row, so nothing changes at rest. The gap
+  // is read as the page opens and when the window is resized, not on every scroll.
   useEffect(() => {
     let frame = 0;
+    const measure = () => {
+      if (root.current) gap.current = Number.parseFloat(getComputedStyle(root.current).rowGap);
+    };
     const update = () => {
       frame = 0;
-      if (!root.current || !bar.current || !panels.current) return;
-      const depth = depthUnder(root.current, bar.current, panels.current);
-      bar.current.style.setProperty("--tabs-band", `${Math.min(Math.max(depth, 0), BAND_MAX)}px`);
+      if (!bar.current || !panels.current) return;
+      const under = depthUnder(bar.current, panels.current, gap.current);
+      bar.current.style.setProperty("--tabs-band", `${Math.min(Math.max(under, 0), BAND_MAX)}px`);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    const resize = () => {
+      measure();
+      schedule();
+    };
+    measure();
     update();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", resize);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", resize);
     };
   }, []);
 

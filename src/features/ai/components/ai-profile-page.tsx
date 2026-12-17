@@ -1,4 +1,5 @@
 import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 import { LanguageSwitch } from "@/features/i18n/language-switch";
 import { localePath, type Locale } from "@/features/i18n/locale";
@@ -27,10 +28,10 @@ export function AiProfilePage({ locale }: { locale: Locale }) {
       <JsonLd data={profileJsonLd(locale, "/ai")} />
       <div className="mx-auto max-w-180">
         <nav className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-          <a href={localePath(locale, "/")} className={`${LINK} -ml-0.5 inline-flex items-center gap-1.5`}>
+          <Link href={localePath(locale, "/")} className={`${LINK} -ml-0.5 inline-flex items-center gap-1.5`}>
             <ArrowLeft aria-hidden className="size-4" />
             {PROFILE.name[locale]}
-          </a>
+          </Link>
           <div className="flex items-center gap-3">
             <a href="/llms.txt" className={`${LINK} font-mono text-xs`}>
               llms.txt

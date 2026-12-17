@@ -1,6 +1,8 @@
 "use client";
 
 import { ChevronDown, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 
 import { cn } from "@/lib/utils";
@@ -47,6 +49,12 @@ export function AskAi({
   const noteTimer = useRef<number | undefined>(undefined);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  const router = useRouter();
+
+  // The profile page is fetched as the menu opens, not with every visit: few open it.
+  useEffect(() => {
+    if (open) router.prefetch(profileHref);
+  }, [open, profileHref, router]);
 
   useEffect(
     () => () => {
@@ -174,12 +182,12 @@ export function AskAi({
           </span>
         </button>
         <div aria-hidden className="mx-1 my-1.5 h-px bg-white/8" />
-        <a href={profileHref} className={item}>
+        <Link href={profileHref} prefetch={false} className={item}>
           {copy.open}
           <span aria-hidden className="font-mono text-[length:calc(11px*var(--phone-zoom))] text-muted-foreground">
             /ai
           </span>
-        </a>
+        </Link>
         <span aria-live="polite" className="sr-only">
           {note && (note === "copied" ? copy.copied : copy.copyFailed)}
         </span>

@@ -29,27 +29,20 @@ export function PinnedName({
 }) {
   const strip = useRef<HTMLParagraphElement>(null);
 
-  // Stuck once its top reaches the window's top edge. Set on the element, so scrolling never re-renders.
+  // Stuck once its top reaches the window's top edge. The window is watched 1px short at the top, so the strip
+  // stops being wholly inside it exactly as it sticks; the browser says when, and scrolling runs no code here.
+  // Set on the element, so it never re-renders. (Under display: none, from lg up, its box is empty: no matter.)
   useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const el = strip.current;
-      // Not shown from lg up (offsetParent is null under display: none).
-      if (!el || !el.offsetParent) return;
-      el.toggleAttribute("data-stuck", el.getBoundingClientRect().top < 0.5);
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
+    const el = strip.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) el.toggleAttribute("data-stuck", entry.intersectionRatio < 1 && entry.boundingClientRect.top < 1);
+      },
+      { rootMargin: "-1px 0px 0px 0px", threshold: 1 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   return (
