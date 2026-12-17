@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 
 import type { LineStyle } from "../timeline";
 import { type JobPhotoItem, JobPhotos, type JobPhotosCopy } from "./job-photos";
+import { TechChips } from "./tech-chips";
 
 /** How a row joins the graph: main above and below it, the lines that pass it, and the space after it. */
 interface Graph {
@@ -304,13 +305,7 @@ export function ExperienceTimeline({
                         style={vars({ "--indent": item.logo ? "calc(var(--tile) + 12px)" : "0px" })}
                       >
                         {item.team && <p className={cn(BODY, "text-[#c9d1d9]")}>{item.team}</p>}
-                        <ul aria-label={labels.tools} className="flex flex-wrap gap-1.5">
-                          {item.tech.map((name) => (
-                            <li key={name} className="rounded-md bg-white/6 px-2 py-1.5 font-mono text-xs leading-none text-[#d4d4d8]">
-                              {name}
-                            </li>
-                          ))}
-                        </ul>
+                        <TechChips names={item.tech} label={labels.tools} />
                         <ul aria-label={labels.done}>
                           {item.points.map((text) => (
                             <li key={text} className={cn(BODY, "relative py-2 text-[#e6edf3]")}>

@@ -21,19 +21,14 @@ import { siteUrl } from "./site";
 export function HomePage({ locale }: { locale: Locale }) {
   const t = MESSAGES[locale];
   const aiPath = localePath(locale, "/ai");
+  // Ask AI's words go to the client as they are; its prompt is a function, so it is written out here.
+  const { prompt, ...askAiCopy } = t.askAi;
   // Its menu links to /ai, which links to /llms.txt; crawlers also find both on their own (sitemap, root path).
   // At the right end of a row on both sizes of screen, so its menu opens leftward.
   const askAi = ({ icon }: { icon: boolean }) => (
     <AskAi
-      copy={{
-        button: t.askAi.button,
-        chatgpt: t.askAi.chatgpt,
-        claude: t.askAi.claude,
-        copied: t.askAi.copied,
-        copyFailed: t.askAi.copyFailed,
-        open: t.askAi.open,
-      }}
-      prompt={t.askAi.prompt(siteUrl(aiPath))}
+      copy={askAiCopy}
+      prompt={prompt(siteUrl(aiPath))}
       profileHref={aiPath}
       align="end"
       icon={icon}

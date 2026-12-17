@@ -76,6 +76,11 @@
   --text-sm: calc(0.875rem * var(--phone-zoom));
 }
 
+/* The keyboard's focus ring everywhere: 2px of hot orange, 2px out from the element. */
+@utility focus-ring {
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot;
+}
+
 /* On wide screens the tab row stops level with the profile beside it, so it never moves. */
 @media (width >= 64rem) {
   :root {
@@ -107,6 +112,13 @@
 
 @theme {
   --color-hot: #ff5a1f;
+  /* Greys a step below white: body copy and chips (soft), a title at rest that hover brings to white (title). */
+  --color-soft: #d4d4d8;
+  --color-title: #e4e4e7;
+  /* Behind a picture until it loads. */
+  --color-picture: #0b0b0c;
+  /* A popup: the hover labels and the email popup on a phone. */
+  --color-popup: #1c1c1f;
   /* One spring with a slight overshoot, sampled for linear(). Made for 620ms; the panels move on it. */
   --ease-spring: linear(0, 0.046, 0.155, 0.292, 0.434, 0.567, 0.683, 0.779, 0.855, 0.913, 0.955, 0.983, 1.002, 1.013, 1.018, 1.02, 1.019, 1.017, 1.014, 1.012, 1.009, 1.007, 1.005, 1.003, 1);
   /* A critically damped spring: it settles without overshoot. Made for about 700ms; the Work rows move on it. */

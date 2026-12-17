@@ -34,7 +34,7 @@ export const HoverLabelTrigger = Tooltip.Trigger;
 const GLIDE = "duration-350 ease-out-quint data-instant:transition-none motion-reduce:transition-none";
 
 const POPUP = cn(
-  "relative h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) rounded-[10px] border border-white/10 bg-[#1c1c1f]",
+  "relative h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) rounded-[10px] border border-white/10 bg-popup",
   "shadow-[0_12px_32px_rgb(0_0_0/0.6)]",
   // It grows in from just smaller, and fades sooner than it moves.
   "transition-[width,height,opacity,scale] [transition-duration:350ms,350ms,150ms,150ms]",
@@ -47,7 +47,7 @@ const POPUP = cn(
 const ARROW = cn(
   "relative block h-1.5 w-3 overflow-clip transition-[left]",
   "data-[side=bottom]:-top-1.5 data-[side=top]:-bottom-1.5 data-[side=top]:rotate-180",
-  "before:absolute before:bottom-0 before:left-1/2 before:size-[calc(6px*sqrt(2))] before:border before:border-white/10 before:bg-[#1c1c1f] before:content-['']",
+  "before:absolute before:bottom-0 before:left-1/2 before:size-[calc(6px*sqrt(2))] before:border before:border-white/10 before:bg-popup before:content-['']",
   "before:[transform:translate(-50%,50%)_rotate(45deg)]",
   GLIDE,
 );

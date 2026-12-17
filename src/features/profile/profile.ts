@@ -88,5 +88,5 @@ export const PROFILE: Profile = {
     { network: "instagram", label: "Instagram", account: "@ichigen3215", href: "https://www.instagram.com/ichigen3215" },
     { network: "facebook", label: "Facebook", account: "ichihashigen", href: "https://www.facebook.com/ichihashigen" },
   ],
-  updated: "2026-12-16",
+  updated: "2026-12-17",
 };

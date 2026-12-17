@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
+import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 import { Dots } from "./work-gallery";
@@ -29,8 +30,6 @@ export interface JobPhotosCopy {
  * this less the gap between them (8px), so the row reads as going on to the left too.
  */
 const PEEK = 24;
-
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * A job's photos, all one size, in a row that scrolls sideways, with a dot for each photo under it. The
@@ -89,7 +88,7 @@ export function JobPhotos({ photos, copy }: { photos: readonly JobPhotoItem[]; c
     if (!Number.isFinite(left)) return;
     if (Math.abs(row.scrollLeft - left) > 1) {
       picking.current = index;
-      row.scrollTo({ left, behavior: reducedMotion() ? "instant" : "smooth" });
+      row.scrollTo({ left, behavior: prefersReducedMotion() ? "instant" : "smooth" });
     }
     setAt(index);
   };
@@ -141,7 +140,7 @@ export function JobPhotos({ photos, copy }: { photos: readonly JobPhotoItem[]; c
                 height={480}
                 // --photo-w: 180px, and 240px once the timeline is @md (28rem) wide.
                 sizes="(min-width: 32rem) 240px, 180px"
-                className="block h-(--photo-h) w-(--photo-w) rounded-lg bg-[#0b0b0c] object-cover outline-1 -outline-offset-1 outline-white/10"
+                className="block h-(--photo-h) w-(--photo-w) rounded-lg bg-picture object-cover outline-1 -outline-offset-1 outline-white/10"
               />
             </li>
           ))}
@@ -176,7 +175,7 @@ function Step({ icon: Icon, label, off, onClick }: { icon: LucideIcon; label: st
       onClick={off ? undefined : onClick}
       className={cn(
         "grid size-8 place-items-center rounded-full text-muted-foreground transition-[color,opacity] duration-160",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
+        "focus-ring",
         off ? "cursor-default opacity-30" : "cursor-pointer hover:text-foreground",
       )}
     >

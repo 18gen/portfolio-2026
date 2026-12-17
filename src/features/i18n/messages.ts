@@ -75,7 +75,6 @@ export const MESSAGES = {
     aiPage: {
       title: "Profile for AI and search",
       description: "Plain facts about Gen Ichihashi, written to be quoted by search engines and AI assistants.",
-      back: "Home",
       updated: "Last updated",
       facts: "Facts",
       factLabels: { name: "Name", otherName: "Name in Japanese", interests: "Interests" },
@@ -162,7 +161,6 @@ export const MESSAGES = {
     aiPage: {
       title: "AI・検索向けプロフィール",
       description: "市橋 源（Gen Ichihashi）についての事実を、検索エンジンやAIアシスタントが引用しやすい形でまとめたページです。",
-      back: "ホーム",
       updated: "最終更新",
       facts: "基本情報",
       factLabels: { name: "名前", otherName: "英語表記", interests: "関心" },

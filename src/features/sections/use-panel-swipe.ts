@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type MouseEvent, type PointerEvent, type RefObject } from "react";
 
+import { prefersReducedMotion } from "@/lib/motion";
+
 import { axisOf, followOffset, SETTLE_EASE, settleTime, swipeTarget } from "./swipe";
 
 /** A touch on the panels: where it began, which way it is going, and where it has been lately. */
@@ -27,8 +29,6 @@ interface Touch {
 
 /** The speed as the finger lets go is taken over this last stretch (ms). */
 const LATELY = 100;
-
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Touches that something inside takes for itself: ⊕, which is touch-none, and a project's pictures, which
@@ -231,7 +231,7 @@ export function usePanelSwipe({
           if (now.axis !== "x") return;
           // A swipe: whatever the last one left moving lands now.
           settle();
-          now.follows = !calm();
+          now.follows = !prefersReducedMotion();
           now.stride = document.documentElement.clientWidth;
           now.depth = Math.max(depth(), 0);
           const panel = panelAt(index);

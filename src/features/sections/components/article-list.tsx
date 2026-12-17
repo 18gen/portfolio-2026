@@ -17,7 +17,7 @@ export function ArticleList({ entries, locale }: { entries: readonly ArticleEntr
             href={entry.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="group grid grid-cols-[minmax(0,1fr)_clamp(96px,22vw,152px)] items-center gap-x-[clamp(16px,3vw,24px)] border-t border-white/8 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot"
+            className="group grid grid-cols-[minmax(0,1fr)_clamp(96px,22vw,152px)] items-center gap-x-[clamp(16px,3vw,24px)] border-t border-white/8 py-3.5 focus-ring"
           >
             <span className="flex min-w-0 flex-col gap-1.5">
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[13px] leading-5 text-muted-foreground">
@@ -29,7 +29,7 @@ export function ArticleList({ entries, locale }: { entries: readonly ArticleEntr
                 )}
                 <span className="font-sans text-sm">{entry.outlet[locale]}</span>
               </span>
-              <span lang={entry.lang} className="text-[17px] leading-6 font-medium text-pretty text-[#e4e4e7] transition-colors duration-160 group-hover:text-foreground lg:text-base lg:leading-[23px]">
+              <span lang={entry.lang} className="text-[17px] leading-6 font-medium text-pretty text-title transition-colors duration-160 group-hover:text-foreground lg:text-base lg:leading-[23px]">
                 {entry.title}
               </span>
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm leading-5 text-muted-foreground">
@@ -46,7 +46,7 @@ export function ArticleList({ entries, locale }: { entries: readonly ArticleEntr
                 <span className="sr-only">{t.newTab}</span>
               </span>
             </span>
-            <span className="relative block aspect-[16/10] overflow-hidden rounded-lg bg-[#0b0b0c]">
+            <span className="relative block aspect-[16/10] overflow-hidden rounded-lg bg-picture">
               <Image
                 src={entry.image}
                 alt=""

@@ -6,11 +6,13 @@ import Image from "next/image";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
+import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 import { queueLoops, useLoops, wantLoop } from "../loops";
 import { usePanelActive } from "../panel-active";
 import { backgroundOf, PANEL_SIZES, panelPicture, THUMB_SIZES, warmPanelPicture } from "../work-pictures";
+import { TechChips } from "./tech-chips";
 import { Dots, Filmstrip, type Shot } from "./work-gallery";
 
 /** One project, already in the page's language. */
@@ -99,10 +101,6 @@ function opacityOf(element: HTMLElement): number {
   return Number.isNaN(value) ? 1 : value;
 }
 
-function reducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 /** The file an <img> shows, once the browser has chosen one from its sizes. */
 function fileOf(element: Element | null | undefined): string | undefined {
   return element instanceof HTMLImageElement && element.currentSrc ? element.currentSrc : undefined;
@@ -114,7 +112,7 @@ function playMuted(video: HTMLVideoElement | null) {
   // Until its first frame, the picture under it stands in: the file that picture already loaded, not another.
   const still = fileOf(video.previousElementSibling);
   if (still) video.poster = still;
-  if (reducedMotion()) return;
+  if (prefersReducedMotion()) return;
   video.muted = true;
   // The browser may refuse to autoplay (Low Power Mode, data saver); the poster stays in place then.
   video.play().catch(() => {});
@@ -247,7 +245,7 @@ export function WorkAccordion({
       const left = index * track.clientWidth;
       if (Math.abs(track.scrollLeft - left) > 1) {
         picking.current.set(id, index);
-        track.scrollTo({ left, behavior: reducedMotion() ? "instant" : "smooth" });
+        track.scrollTo({ left, behavior: prefersReducedMotion() ? "instant" : "smooth" });
       }
     }
     show(id, index);
@@ -353,7 +351,7 @@ export function WorkAccordion({
     }
 
     const box = root.current;
-    if (!box || reducedMotion()) {
+    if (!box || prefersReducedMotion()) {
       setOpen(next);
       setFlying(new Set());
       return;
@@ -471,7 +469,7 @@ export function WorkAccordion({
                           height={540}
                           sizes={THUMB_SIZES}
                           className={cn(
-                            "block aspect-video w-(--thumb) max-w-none flex-none rounded-md bg-[#0b0b0c] object-cover outline-1 -outline-offset-1 outline-white/10",
+                            "block aspect-video w-(--thumb) max-w-none flex-none rounded-md bg-picture object-cover outline-1 -outline-offset-1 outline-white/10",
                             "opacity-82 transition-opacity duration-160 group-hover/trigger:opacity-100",
                           )}
                         />
@@ -483,7 +481,7 @@ export function WorkAccordion({
                             // anywhere, as Safari does, not between whole phrases (Chrome), which could overflow.
                             // wrap-anywhere does the same for a long English word.
                             "text-[17px] leading-6 font-medium [word-break:normal] wrap-anywhere transition-colors duration-160 lg:text-base lg:leading-[22px]",
-                            isOpen ? "text-foreground" : "text-[#e4e4e7] group-hover/trigger:text-foreground",
+                            isOpen ? "text-foreground" : "text-title group-hover/trigger:text-foreground",
                           )}
                         >
                           {item.title}
@@ -539,7 +537,7 @@ export function WorkAccordion({
                             };
                           }}
                           className={cn(
-                            "relative aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0c] outline-1 -outline-offset-1 outline-white/10",
+                            "relative aspect-video overflow-hidden rounded-[10px] bg-picture outline-1 -outline-offset-1 outline-white/10",
                             isFlying && "opacity-0",
                           )}
                         >
@@ -627,14 +625,8 @@ export function WorkAccordion({
                           {/* Not in the row: it arrives with the description, under the line that flew in, its lines even. */}
                           {item.alsoWon && <p className={cn(AWARD, "text-balance", enters(isOpen))}>{item.alsoWon}</p>}
                         </div>
-                        <p className={cn("text-base leading-[26px] text-pretty text-[#d4d4d8] lg:text-[15px] lg:leading-6", enters(isOpen))}>{item.summary}</p>
-                        <ul aria-label={labels.builtWith} className={cn("flex flex-wrap gap-1.5", enters(isOpen))}>
-                          {item.tech.map((name) => (
-                            <li key={name} className="rounded-md bg-white/6 px-2 py-1.5 font-mono text-xs leading-none text-[#d4d4d8]">
-                              {name}
-                            </li>
-                          ))}
-                        </ul>
+                        <p className={cn("text-base leading-[26px] text-pretty text-soft lg:text-[15px] lg:leading-6", enters(isOpen))}>{item.summary}</p>
+                        <TechChips names={item.tech} label={labels.builtWith} className={enters(isOpen)} />
                         {(item.href || item.note) && (
                           <div className={cn("flex flex-col items-start gap-1", enters(isOpen))}>
                             {item.href ? (
@@ -644,7 +636,7 @@ export function WorkAccordion({
                                 rel="noopener noreferrer"
                                 className={cn(
                                   "inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/6 px-3 text-sm font-medium transition-colors hover:bg-white/10",
-                                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
+                                  "focus-ring",
                                 )}
                               >
                                 {item.linkLabel}
@@ -671,7 +663,7 @@ export function WorkAccordion({
             ghosts.current[index] = element;
           }}
           aria-hidden
-          className="pointer-events-none absolute top-0 left-0 z-10 size-0 bg-[#0b0b0c] bg-cover bg-center opacity-0 will-change-transform"
+          className="pointer-events-none absolute top-0 left-0 z-10 size-0 bg-picture bg-cover bg-center opacity-0 will-change-transform"
         >
           <div
             ref={(element) => {

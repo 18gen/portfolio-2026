@@ -7,12 +7,12 @@ import { MESSAGES } from "@/features/i18n/messages";
 import { PROFILE } from "@/features/profile/profile";
 import { ARTICLES, EXPERIENCE, WORK, published } from "@/features/sections/content";
 import { jobPeriod, jobsByDate, schoolsByDate, schoolWhen } from "@/features/sections/experience";
+import { TEXT_LINK } from "@/lib/classes";
 
 import { nameIn, profileFacts } from "../facts";
 import { profileJsonLd } from "../json-ld";
 import { JsonLd } from "./json-ld";
 
-const LINK = "rounded-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot";
 
 /**
  * /ai: the facts about Gen as a plain page that search engines and assistants can read and quote.
@@ -28,12 +28,12 @@ export function AiProfilePage({ locale }: { locale: Locale }) {
       <JsonLd data={profileJsonLd(locale, "/ai")} />
       <div className="mx-auto max-w-180">
         <nav className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-          <Link href={localePath(locale, "/")} className={`${LINK} -ml-0.5 inline-flex items-center gap-1.5`}>
+          <Link href={localePath(locale, "/")} className={`${TEXT_LINK} -ml-0.5 inline-flex items-center gap-1.5`}>
             <ArrowLeft aria-hidden className="size-4" />
             {PROFILE.name[locale]}
           </Link>
           <div className="flex items-center gap-3">
-            <a href="/llms.txt" className={`${LINK} font-mono text-xs`}>
+            <a href="/llms.txt" className={`${TEXT_LINK} font-mono text-xs`}>
               llms.txt
             </a>
             <LanguageSwitch locale={locale} path="/ai" />
@@ -60,7 +60,7 @@ export function AiProfilePage({ locale }: { locale: Locale }) {
               <>
                 {job.role[locale]} · {job.org[locale]}
                 {job.team && <span className="text-muted-foreground"> · {e.team(job.team[locale])}</span>}
-                <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[#d4d4d8] marker:text-white/25">
+                <ul className="mt-1.5 list-disc space-y-1 pl-5 text-soft marker:text-white/25">
                   {job.points[locale].map((point) => (
                     <li key={point}>{point}</li>
                   ))}
@@ -87,7 +87,7 @@ export function AiProfilePage({ locale }: { locale: Locale }) {
                 {entry.href && (
                   <>
                     {" "}
-                    <a href={entry.href} className={`${LINK} text-muted-foreground underline underline-offset-3`}>
+                    <a href={entry.href} className={`${TEXT_LINK} text-muted-foreground underline underline-offset-3`}>
                       {t.workLink[entry.link ?? "github"]}
                     </a>
                   </>
@@ -103,7 +103,7 @@ export function AiProfilePage({ locale }: { locale: Locale }) {
               rows={articles.map((entry) => [
                 entry.date ?? "—",
                 <>
-                  <a href={entry.href} lang={entry.lang} className={`${LINK} text-foreground`}>
+                  <a href={entry.href} lang={entry.lang} className={`${TEXT_LINK} text-foreground`}>
                     {entry.title}
                   </a>{" "}
                   <span className="text-muted-foreground">
@@ -126,18 +126,18 @@ export function AiProfilePage({ locale }: { locale: Locale }) {
         <Section title={t.elsewhere}>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] leading-6">
             <li>
-              <a href={`mailto:${PROFILE.email}`} className={`${LINK} text-foreground`}>
+              <a href={`mailto:${PROFILE.email}`} className={`${TEXT_LINK} text-foreground`}>
                 {MESSAGES[locale].profile.email} <span className="text-muted-foreground">{PROFILE.email}</span>
               </a>
             </li>
             <li>
-              <a href={PROFILE.resume} target="_blank" rel="noopener noreferrer" className={`${LINK} text-foreground`}>
+              <a href={PROFILE.resume} target="_blank" rel="noopener noreferrer" className={`${TEXT_LINK} text-foreground`}>
                 {MESSAGES[locale].profile.resume} <span className="text-muted-foreground">PDF</span>
               </a>
             </li>
             {PROFILE.links.map((link) => (
               <li key={link.network}>
-                <a href={link.href} rel="me noopener noreferrer" target="_blank" className={`${LINK} text-foreground`}>
+                <a href={link.href} rel="me noopener noreferrer" target="_blank" className={`${TEXT_LINK} text-foreground`}>
                   {link.label}{" "}
                   <span className="text-muted-foreground">{link.href.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")}</span>
                 </a>

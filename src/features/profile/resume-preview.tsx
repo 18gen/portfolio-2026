@@ -40,7 +40,7 @@ export function ResumePreview({
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "group relative block rounded-t-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
+        "group relative block rounded-t-[10px] focus-ring",
         className,
       )}
     >

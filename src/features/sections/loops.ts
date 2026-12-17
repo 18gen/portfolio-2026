@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { prefersReducedMotion } from "@/lib/motion";
+
 /**
  * The Work tab's loops, fetched into memory so that each plays at once when its picture is shown. On a
  * computer they come one at a time from the top of the list down, at low priority and only once the page has
@@ -75,7 +77,7 @@ function savesData(): boolean {
 function policyHere() {
   return loopPolicy({
     saveData: savesData(),
-    reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    reducedMotion: prefersReducedMotion(),
     finePointer: window.matchMedia("(hover: hover) and (pointer: fine)").matches,
   });
 }

@@ -3,11 +3,10 @@
 import { Check, Copy, FileText, Mail } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { useCopy } from "@/hooks/use-copy";
 import { cn } from "@/lib/utils";
 
 import { createHoverLabel, HoverLabel, type HoverLabelContent, HoverLabelTrigger } from "./hover-label";
-
-const NOTE_MS = 1400;
 
 export interface ContactCopy {
   contact: string;
@@ -24,7 +23,6 @@ export interface ContactCopy {
   };
 }
 
-const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot";
 /** As tall as the tabs. */
 const BOX = "flex h-9 items-center gap-2 text-sm font-medium transition-colors";
 
@@ -41,14 +39,11 @@ const BOX = "flex h-9 items-center gap-2 text-sm font-medium transition-colors";
  */
 export function ContactLinks({ email, resume, copy }: { email: string; resume: string; copy: ContactCopy }) {
   const [open, setOpen] = useState(false);
-  const [note, setNote] = useState<"copied" | "failed" | null>(null);
-  const timer = useRef<number | undefined>(undefined);
+  const { note, copy: copyText } = useCopy();
   const root = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const popupId = useId();
   const [hoverLabel] = useState(createHoverLabel);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   useEffect(() => {
     if (!open) return;
@@ -68,18 +63,6 @@ export function ContactLinks({ email, resume, copy }: { email: string; resume: s
     };
   }, [open]);
 
-  const copyEmail = async () => {
-    try {
-      if (!navigator.clipboard) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(email);
-      setNote("copied");
-    } catch {
-      setNote("failed");
-    }
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setNote(null), NOTE_MS);
-  };
-
   const copyLabel: HoverLabelContent =
     note === "copied"
       ? { title: copy.hover.copied, detail: email, mono: true }
@@ -94,7 +77,7 @@ export function ContactLinks({ email, resume, copy }: { email: string; resume: s
         href={resume}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(BOX, "rounded-lg px-2.5 hover:bg-white/6 lg:hidden", FOCUS)}
+        className={cn(BOX, "rounded-lg px-2.5 hover:bg-white/6 lg:hidden", "focus-ring")}
       >
         <FileText aria-hidden className="size-4" />
         {copy.resume}
@@ -105,7 +88,7 @@ export function ContactLinks({ email, resume, copy }: { email: string; resume: s
         aria-expanded={open}
         aria-controls={popupId}
         onClick={() => setOpen((last) => !last)}
-        className={cn(BOX, "rounded-lg px-2.5 hover:bg-white/6 lg:hidden", FOCUS)}
+        className={cn(BOX, "rounded-lg px-2.5 hover:bg-white/6 lg:hidden", "focus-ring")}
       >
         <Mail aria-hidden className="size-4" />
         {copy.email}
@@ -115,7 +98,7 @@ export function ContactLinks({ email, resume, copy }: { email: string; resume: s
         className={cn(
           // Below lg the popup: above the row, from its left edge, rising from just below its place.
           // Hidden (invisible) it is out of the tab order and of what screen readers read.
-          "absolute bottom-[calc(100%+8px)] left-0.5 z-40 flex h-14 origin-[16px_100%] items-center gap-3 rounded-2xl bg-[#1c1c1f] pr-2 pl-[18px] whitespace-nowrap",
+          "absolute bottom-[calc(100%+8px)] left-0.5 z-40 flex h-14 origin-[16px_100%] items-center gap-3 rounded-2xl bg-popup pr-2 pl-[18px] whitespace-nowrap",
           "shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1),0_16px_40px_rgb(0_0_0/0.7)]",
           open
             ? "visible opacity-100 [transition:opacity_160ms_ease,translate_620ms_var(--ease-spring),scale_620ms_var(--ease-spring),visibility_0s]"
@@ -135,7 +118,7 @@ export function ContactLinks({ email, resume, copy }: { email: string; resume: s
               className={cn(
                 "flex min-w-0 items-center text-[length:calc(16px*var(--phone-zoom))] transition-colors",
                 "lg:h-9 lg:gap-2 lg:rounded-lg lg:px-2.5 lg:text-sm lg:font-medium lg:hover:bg-white/6",
-                FOCUS,
+                "focus-ring",
               )}
             />
           }
@@ -149,12 +132,12 @@ export function ContactLinks({ email, resume, copy }: { email: string; resume: s
           payload={copyLabel}
           closeOnClick={false}
           type="button"
-          onClick={() => void copyEmail()}
+          onClick={() => void copyText(email)}
           aria-label={copy.copyEmail}
           className={cn(
             "flex size-10 flex-none items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-white/6 hover:text-foreground",
             "lg:size-9 lg:rounded-lg",
-            FOCUS,
+            "focus-ring",
           )}
         >
           {note === "copied" ? (

@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 
+import { useCopy } from "@/hooks/use-copy";
 import { cn } from "@/lib/utils";
 
 /** Pointer resting on the button this long opens the menu; leaving for this long closes it. */
 const OPEN_MS = 80;
 const CLOSE_MS = 180;
-const NOTE_MS = 1400;
 
 export interface AskAiCopy {
   button: string;
@@ -44,9 +44,8 @@ export function AskAi({
   const [open, setOpen] = useState(false);
   /** Opened by a click stays open on a second hover; a second click closes it. */
   const [openedBy, setOpenedBy] = useState<"hover" | "click">("hover");
-  const [note, setNote] = useState<"copied" | "failed" | null>(null);
+  const { note, copy: copyText } = useCopy();
   const timer = useRef<number | undefined>(undefined);
-  const noteTimer = useRef<number | undefined>(undefined);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const router = useRouter();
@@ -56,13 +55,7 @@ export function AskAi({
     if (open) router.prefetch(profileHref);
   }, [open, profileHref, router]);
 
-  useEffect(
-    () => () => {
-      window.clearTimeout(timer.current);
-      window.clearTimeout(noteTimer.current);
-    },
-    [],
-  );
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const schedule = (run: () => void, ms: number) => {
     window.clearTimeout(timer.current);
@@ -98,18 +91,6 @@ export function AskAi({
     }
   };
 
-  const copyPrompt = async () => {
-    try {
-      if (!navigator.clipboard) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(prompt);
-      setNote("copied");
-    } catch {
-      setNote("failed");
-    }
-    window.clearTimeout(noteTimer.current);
-    noteTimer.current = window.setTimeout(() => setNote(null), NOTE_MS);
-  };
-
   const item =
     "flex h-9 w-full items-center justify-between gap-3 rounded-lg px-2.5 text-left text-sm text-foreground transition-colors hover:bg-white/6 focus-visible:bg-white/6 focus-visible:outline-none";
 
@@ -134,7 +115,7 @@ export function AskAi({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={toggle}
-        className="flex h-9 items-center gap-2 rounded-lg bg-white/6 px-2.5 text-sm font-medium lg:h-[34px] text-foreground transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot"
+        className="flex h-9 items-center gap-2 rounded-lg bg-white/6 px-2.5 text-sm font-medium lg:h-[34px] text-foreground transition-colors hover:bg-white/10 focus-ring"
       >
         {icon && <MessageCircle aria-hidden className="size-4" />}
         {copy.button}
@@ -175,7 +156,7 @@ export function AskAi({
             ↗
           </span>
         </a>
-        <button type="button" className={item} onClick={() => void copyPrompt()}>
+        <button type="button" className={item} onClick={() => void copyText(prompt)}>
           {copy.claude}
           <span className="font-mono text-[length:calc(11px*var(--phone-zoom))] whitespace-nowrap text-muted-foreground">
             {note && (note === "copied" ? copy.copied : copy.copyFailed)}
