@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * The Work tab's loops, fetched into memory so that each plays at once when its picture is shown. They come
- * one at a time from the top of the list down, at low priority and only once the page has loaded, so they
- * never crowd what the page itself needs. A loop wanted now (its row just opened) goes ahead of the queue.
+ * The Work tab's loops, fetched into memory so that each plays at once when its picture is shown. On a
+ * computer they come one at a time from the top of the list down, at low priority and only once the page has
+ * loaded, so they never crowd what the page itself needs. On a phone, or for a visitor saving data, a loop is
+ * fetched only as its row opens: a few megabytes of loops nobody may open are not worth a phone's data. A
+ * loop wanted now goes ahead of any queue.
  *
  * Until a loop is in memory its poster, which is the loop's first frame, stands in for it.
  */
@@ -44,19 +46,51 @@ async function drain() {
   draining = false;
 }
 
+/** What the visitor's browser says about them, as far as the loops go. */
+export interface LoopContext {
+  /** They asked for less data (Chrome's Data Saver, Android's Lite mode). */
+  saveData: boolean;
+  /** They asked for less motion: no loop plays at all. */
+  reducedMotion: boolean;
+  /** A mouse or trackpad: a computer, where hovering comes before a click. */
+  finePointer: boolean;
+}
+
+/**
+ * When loops are fetched: all of them ahead on a computer; each only as its row opens on a phone or for
+ * someone saving data; never for someone asking for less motion, since none would play.
+ */
+export function loopPolicy({ saveData, reducedMotion, finePointer }: LoopContext): "ahead" | "on-open" | "never" {
+  if (reducedMotion) return "never";
+  return finePointer && !saveData ? "ahead" : "on-open";
+}
+
 /** Whether the visitor has asked for less data, where the browser says so. */
 function savesData(): boolean {
   const connection: unknown = Reflect.get(navigator, "connection");
   return typeof connection === "object" && connection !== null && Reflect.get(connection, "saveData") === true;
 }
 
+/** The policy for this visitor, read from the browser. */
+function policyHere() {
+  return loopPolicy({
+    saveData: savesData(),
+    reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    finePointer: window.matchMedia("(hover: hover) and (pointer: fine)").matches,
+  });
+}
+
+/** Fetches a loop now, ahead of any queue, as its row opens; never for less motion. */
+export function wantLoop(file: string | undefined) {
+  if (file && policyHere() !== "never") void fetchLoop(file, "high");
+}
+
 /**
  * Fetches these loops in this order, one after another, once the page has finished loading and the browser
- * is idle. Nothing is fetched ahead for a visitor saving data or asking for less motion: loops do not play
- * for the second, and the first gets each loop only when its picture is shown.
+ * is idle; on a computer only (loopPolicy).
  */
 export function queueLoops(files: readonly string[]): () => void {
-  if (savesData() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+  if (policyHere() !== "ahead") return () => {};
   // Safari has no idle callbacks: a short wait stands in.
   const idle = typeof window.requestIdleCallback === "function";
   let pending: number | undefined;

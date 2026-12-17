@@ -8,7 +8,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
 
-import { fetchLoop, queueLoops, useLoops } from "../loops";
+import { queueLoops, useLoops, wantLoop } from "../loops";
 import { usePanelActive } from "../panel-active";
 import { backgroundOf, PANEL_SIZES, panelPicture, THUMB_SIZES, warmPanelPicture } from "../work-pictures";
 import { Dots, Filmstrip, type Shot } from "./work-gallery";
@@ -204,7 +204,7 @@ export function WorkAccordion({
   const [seen, setSeen] = useState(false);
   if (active && !seen) setSeen(true);
 
-  // Once the list has been shown, its loops load one at a time from the top, ready before their rows open.
+  // Once the list has been shown, on a computer its loops load one at a time from the top, ready before their rows open.
   useEffect(() => {
     if (!seen) return;
     return queueLoops(items.flatMap((item) => item.shots.flatMap((shot) => (shot.video ? [shot.video] : []))));
@@ -216,7 +216,7 @@ export function WorkAccordion({
     return item?.shots[Math.min(shown[item.id] ?? 0, item.shots.length - 1)].video;
   })();
   useEffect(() => {
-    if (wanted && !reducedMotion()) void fetchLoop(wanted, "high");
+    wantLoop(wanted);
   }, [wanted]);
 
   // A ghost hides in the same frame as the picture or line it stood in for appears again.
@@ -435,9 +435,11 @@ export function WorkAccordion({
                 <AccordionItem key={item.id} value={item.id} className="border-white/8">
                   <AccordionPrimitive.Header className="m-0">
                     <AccordionPrimitive.Trigger
-                      // The open picture starts loading as the row is pointed at, focused or pressed.
-                      onPointerEnter={() => warmPanelPicture(item.shots[0].poster)}
-                      onPointerDown={() => warmPanelPicture(item.shots[0].poster)}
+                      // The open picture starts loading as a mouse points at the row or the row is focused. Not
+                      // as a finger lands on it: that may only be a scroll through the list.
+                      onPointerEnter={(event) => {
+                        if (event.pointerType === "mouse") warmPanelPicture(item.shots[0].poster);
+                      }}
                       onFocus={() => warmPanelPicture(item.shots[0].poster)}
                       className={cn(
                         "group/trigger flex min-h-18 w-full cursor-pointer items-center rounded-sm py-[9px] text-left",
