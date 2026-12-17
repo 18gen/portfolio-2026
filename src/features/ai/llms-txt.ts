@@ -54,7 +54,7 @@ export function buildLlmsTxt(): string {
     "## Contact",
     "",
     `- Email: ${PROFILE.email}`,
-    `- [Résumé](${PROFILE.resume}): a PDF`,
+    `- [Resume](${PROFILE.resume}): a PDF`,
     "",
     "## Pages",
     "",

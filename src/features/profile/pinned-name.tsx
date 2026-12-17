@@ -12,6 +12,8 @@ const NAME_SHIFT = "group-data-stuck/pin:translate-x-[calc(38px*var(--phone-zoom
  * The name that stays at the top of the window below lg, a black strip as wide as the window (the page
  * places it). Once it sticks, a small photo pops in on its left and the name moves over to make room;
  * both go back when it lets go. Decorative: the profile's own heading carries the name for everyone else.
+ * Until it sticks it lies over the profile's name line, whose social links sit at its right end, so it is
+ * see-through and lets taps through then; stuck, it is solid black over what scrolls under it.
  */
 export function PinnedName({
   name,
@@ -55,9 +57,9 @@ export function PinnedName({
       ref={strip}
       aria-hidden
       className={cn(
-        // Above the tab row (z-30), so the black the row draws above itself stays under the strip; below
-        // the Ask AI menu (z-40).
-        "group/pin sticky top-0 z-35 mx-[calc(-1*var(--page-x))] bg-background px-(--page-x) py-2",
+        // Above the tab row (z-30), so the black the row draws above itself stays under the strip.
+        "group/pin sticky top-0 z-35 mx-[calc(-1*var(--page-x))] px-(--page-x) py-2",
+        "not-data-stuck:pointer-events-none data-stuck:bg-background",
         // As large as the profile's own name, which it is drawn over.
         "phone-zoom text-[length:calc(22px*var(--phone-zoom))] leading-7 font-medium tracking-[-0.01em]",
         className,

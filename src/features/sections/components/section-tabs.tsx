@@ -342,7 +342,8 @@ export function SectionTabs({
           "after:bg-[linear-gradient(to_bottom,var(--color-background)_var(--tabs-band,0px),transparent)]",
         )}
       >
-        <div className="phone-zoom flex max-w-160 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        {/* On a phone a smaller gap at least, so what is at the row's end stays beside the tabs. */}
+        <div className="phone-zoom flex max-w-160 flex-wrap items-center justify-between gap-x-3 gap-y-3 sm:gap-x-6">
           <TabsList
             ref={list}
             aria-label={label}

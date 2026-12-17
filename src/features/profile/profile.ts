@@ -2,9 +2,11 @@ import type { Localized } from "@/features/i18n/locale";
 
 export type SocialNetwork = "instagram" | "linkedin" | "github" | "facebook";
 
-interface SocialLink {
+export interface SocialLink {
   network: SocialNetwork;
   label: string;
+  /** The account as people know it there, under the name on hover: e.g. "@18gen". */
+  account: string;
   href: string;
 }
 
@@ -33,7 +35,12 @@ export interface Profile {
   email: string;
   /** The résumé as a PDF anyone with the link can open. */
   resume: string;
-  /** Work-related first: the order of the icons under the name. */
+  /**
+   * Its first page as a picture in /public (US Letter, 816 × 1056 or larger), shown on computers. Give a new
+   * résumé's picture a new name (the month in it), so no image cache keeps showing the old one.
+   */
+  resumePreview: string;
+  /** Work-related first, GitHub leading: the order of the icons on every screen. */
   links: readonly SocialLink[];
   /** ISO date of the last change to these facts. */
   updated: string;
@@ -51,9 +58,10 @@ export const PROFILE: Profile = {
     en: "Gen Ichihashi is a computer science student at the University of Waterloo who starts medicine at Hamamatsu University School of Medicine in April 2027.",
     ja: "市橋 源は、ウォータールー大学でコンピュータサイエンスを学び、2027年4月に浜松医科大学医学科へ進む学生です。",
   },
+  // Two words: the timeline beside it says where and when.
   headline: {
-    en: ["Software engineer", "Medical school from April 2027"],
-    ja: ["ソフトウェアエンジニア", "2027年4月から医学部"],
+    en: ["Medicine × Engineering"],
+    ja: ["医療 × エンジニアリング"],
   },
   status: [
     {
@@ -73,11 +81,12 @@ export const PROFILE: Profile = {
   photo: "/profile.jpg",
   email: "ichihashigen@gmail.com",
   resume: "https://drive.google.com/file/d/1i6Dhdmmscaf88TFAWzoqazvFo0YGtQTs/view",
+  resumePreview: "/resume-2026-12.jpg",
   links: [
-    { network: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/gen-ichihashi/" },
-    { network: "github", label: "GitHub", href: "https://github.com/18gen" },
-    { network: "instagram", label: "Instagram", href: "https://www.instagram.com/ichigen3215" },
-    { network: "facebook", label: "Facebook", href: "https://www.facebook.com/ichihashigen" },
+    { network: "github", label: "GitHub", account: "@18gen", href: "https://github.com/18gen" },
+    { network: "linkedin", label: "LinkedIn", account: "in/gen-ichihashi", href: "https://www.linkedin.com/in/gen-ichihashi/" },
+    { network: "instagram", label: "Instagram", account: "@ichigen3215", href: "https://www.instagram.com/ichigen3215" },
+    { network: "facebook", label: "Facebook", account: "ichihashigen", href: "https://www.facebook.com/ichihashigen" },
   ],
   updated: "2026-12-16",
 };

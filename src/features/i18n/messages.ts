@@ -9,11 +9,20 @@ export const MESSAGES = {
     profile: {
       social: "Social links",
       contact: "Contact",
-      resume: "Résumé",
+      resume: "Resume",
+      openResume: "Open resume",
+      resumeNote: "(PDF, opens in a new tab)",
       email: "Email",
       copyEmail: "Copy email address",
       copied: "Email address copied",
       copyFailed: "Could not copy the email address",
+      // The labels over the address and its copy button on hover, two lines each.
+      hover: {
+        mail: { title: "Send an email", detail: "Opens your mail app" },
+        copy: { title: "Copy address", detail: "To the clipboard" },
+        copied: "Copied",
+        failed: "Couldn't copy",
+      },
     },
     sections: {
       label: "Sections",
@@ -54,7 +63,8 @@ export const MESSAGES = {
     // The biography's own English copy, kept with the biography.
     bio: { section: COPY.section, reset: COPY.reset, hints: COPY.hints, status: COPY.status },
     askAi: {
-      button: "Ask AI about me",
+      /** Short: beside the name from lg, at the end of the tab row below lg. */
+      button: "Ask AI",
       chatgpt: "Ask ChatGPT",
       claude: "Copy a prompt for Claude",
       copied: "Copied",
@@ -86,10 +96,18 @@ export const MESSAGES = {
       social: "SNS",
       contact: "連絡先",
       resume: "レジュメ",
+      openResume: "レジュメを開く",
+      resumeNote: "（PDF・新しいタブで開きます）",
       email: "メール",
       copyEmail: "メールアドレスをコピー",
       copied: "メールアドレスをコピーしました",
       copyFailed: "メールアドレスをコピーできません",
+      hover: {
+        mail: { title: "メールを送る", detail: "メールアプリが開きます" },
+        copy: { title: "アドレスをコピー", detail: "クリップボードへ" },
+        copied: "コピーしました",
+        failed: "コピーできません",
+      },
     },
     sections: {
       label: "セクション",

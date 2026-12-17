@@ -20,11 +20,25 @@ export interface AskAiCopy {
 }
 
 /**
- * "Ask AI about me": opens on hover and on click (touch and keyboard), and closes when the pointer
+ * "Ask AI": opens on hover and on click (touch and keyboard), and closes when the pointer
  * leaves, on Escape, or when focus moves out. A disclosure, not an ARIA menu: its items are plain
- * links and a button in the tab order.
+ * links and a button in the tab order. The menu hangs from the button's left edge, or with align "end" from
+ * its right edge, for a button at the right end of a row.
  */
-export function AskAi({ copy, prompt, profileHref }: { copy: AskAiCopy; prompt: string; profileHref: string }) {
+export function AskAi({
+  copy,
+  prompt,
+  profileHref,
+  align = "start",
+  icon = true,
+}: {
+  copy: AskAiCopy;
+  prompt: string;
+  profileHref: string;
+  align?: "start" | "end";
+  /** The speech bubble before the words. Left out where the button should stay quiet, as beside a name. */
+  icon?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   /** Opened by a click stays open on a second hover; a second click closes it. */
   const [openedBy, setOpenedBy] = useState<"hover" | "click">("hover");
@@ -114,12 +128,13 @@ export function AskAi({ copy, prompt, profileHref }: { copy: AskAiCopy; prompt: 
         onClick={toggle}
         className="flex h-9 items-center gap-2 rounded-lg bg-white/6 px-2.5 text-sm font-medium lg:h-[34px] text-foreground transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot"
       >
-        <MessageCircle aria-hidden className="size-4" />
+        {icon && <MessageCircle aria-hidden className="size-4" />}
         {copy.button}
+        {/* Not on the narrowest phones, so the button still fits at the end of the tab row there. */}
         <ChevronDown
           aria-hidden
           className={cn(
-            "size-3.5 text-muted-foreground transition-transform duration-620 ease-spring motion-reduce:transition-none",
+            "size-3.5 text-muted-foreground transition-transform duration-620 ease-spring motion-reduce:transition-none max-[380px]:hidden",
             open && "rotate-180",
           )}
         />
@@ -129,8 +144,9 @@ export function AskAi({ copy, prompt, profileHref }: { copy: AskAiCopy; prompt: 
         id={panelId}
         inert={!open}
         className={cn(
-          // z-40: on phones the menu reaches down over the tab row, which sticks at z-30.
-          "absolute top-11 left-0 z-40 w-68 lg:top-[42px] origin-[16px_0] rounded-xl bg-[#111113] p-1.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1),0_16px_40px_rgb(0_0_0/0.7)]",
+          // z-40: over what lies under it, the tab row (z-30) and the panels passing under that.
+          "absolute top-11 z-40 w-68 lg:top-[42px] rounded-xl bg-[#111113] p-1.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1),0_16px_40px_rgb(0_0_0/0.7)]",
+          align === "end" ? "right-0 origin-[calc(100%-16px)_0]" : "left-0 origin-[16px_0]",
           // A strip over the gap above, so the pointer can cross from the button without closing it.
           "before:absolute before:inset-x-0 before:-top-2.5 before:h-2.5",
           open

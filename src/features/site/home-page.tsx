@@ -21,13 +21,32 @@ import { siteUrl } from "./site";
 export function HomePage({ locale }: { locale: Locale }) {
   const t = MESSAGES[locale];
   const aiPath = localePath(locale, "/ai");
+  // Its menu links to /ai, which links to /llms.txt; crawlers also find both on their own (sitemap, root path).
+  // At the right end of a row on both sizes of screen, so its menu opens leftward.
+  const askAi = ({ icon }: { icon: boolean }) => (
+    <AskAi
+      copy={{
+        button: t.askAi.button,
+        chatgpt: t.askAi.chatgpt,
+        claude: t.askAi.claude,
+        copied: t.askAi.copied,
+        copyFailed: t.askAi.copyFailed,
+        open: t.askAi.open,
+      }}
+      prompt={t.askAi.prompt(siteUrl(aiPath))}
+      profileHref={aiPath}
+      align="end"
+      icon={icon}
+    />
+  );
 
   return (
     <main
       className={cn(
         "grid min-h-dvh grid-rows-[auto_1fr]",
         "px-[max(var(--page-x),calc((100%_-_1200px)/2))] pt-[clamp(24px,3vw,40px)] pb-[clamp(24px,2.6vw,36px)]",
-        "lg:grid-cols-[clamp(280px,25vw,320px)_minmax(0,1fr)] lg:grid-rows-1 lg:gap-x-[clamp(48px,6vw,112px)] lg:pt-(--page-top)",
+        // The profile column: no wider than the résumé button should get, and wide enough for the whole email address.
+        "lg:grid-cols-[clamp(256px,21vw,272px)_minmax(0,1fr)] lg:grid-rows-1 lg:gap-x-[clamp(48px,6vw,112px)] lg:pt-(--page-top)",
       )}
     >
       <JsonLd data={profileJsonLd(locale)} />
@@ -52,34 +71,26 @@ export function HomePage({ locale }: { locale: Locale }) {
           profile={PROFILE}
           locale={locale}
           nameClassName="max-lg:opacity-0"
-          // On phones the tab row has no room for it.
-          trailing={
-            <div className="-mr-2 sm:hidden">
+          // Below lg the languages are in the corner, the tab row's end being Ask AI's; level with the photo's top.
+          corner={
+            <div className="-mt-1.5 -mr-2 lg:hidden">
               <LanguageSwitch locale={locale} />
             </div>
           }
-        >
-          {/* Its menu links to /ai, which links to /llms.txt; crawlers also find both on their own (sitemap, root path). */}
-          <AskAi
-            copy={{
-              button: t.askAi.button,
-              chatgpt: t.askAi.chatgpt,
-              claude: t.askAi.claude,
-              copied: t.askAi.copied,
-              copyFailed: t.askAi.copyFailed,
-              open: t.askAi.open,
-            }}
-            prompt={t.askAi.prompt(siteUrl(aiPath))}
-            profileHref={aiPath}
-          />
-        </ProfileHeader>
+          // From lg at the end of the name's line, without its icon so it stays quiet there; below lg at the end of the tab row.
+          nameEnd={askAi({ icon: false })}
+        />
       </aside>
       <SectionTabs
         label={t.sections.label}
         aside={
-          <div className="-mr-2 hidden sm:block">
-            <LanguageSwitch locale={locale} />
-          </div>
+          <>
+            {/* Below lg it sticks with the row, so it stays in reach; its menu opens leftward from the row's end. */}
+            <div className="lg:hidden">{askAi({ icon: true })}</div>
+            <div className="-mr-2 hidden lg:block">
+              <LanguageSwitch locale={locale} />
+            </div>
+          </>
         }
         className="col-start-1 row-start-2 min-w-0 pt-[clamp(40px,8vw,96px)] lg:col-start-2 lg:row-start-1 lg:pt-0"
         sections={[
