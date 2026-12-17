@@ -160,7 +160,7 @@ export const EXPERIENCE: Experience = {
     },
     {
       id: "geesehacks",
-      role: { en: "Founder & Director", ja: "ハッカソンの立ち上げ/代表" },
+      role: { en: "Founder & Director", ja: "ハッカソン立ち上げ / 代表" },
       org: { en: "GeeseHacks", ja: "GeeseHacks" },
       start: "2024-01",
       end: "2025-01",
