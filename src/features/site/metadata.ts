@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata, ResolvingMetadata, Viewport } from "next";
 
 import { LOCALES, localePath, type Locale } from "@/features/i18n/locale";
 import { PROFILE } from "@/features/profile/profile";
@@ -25,8 +25,20 @@ export function rootMetadata(locale: Locale): Metadata {
   };
 }
 
-/** Canonical and hreflang links for a page that exists in every language at the same path. */
-export function pageMetadata(locale: Locale, path: `/${string}`, extra: Metadata = {}): Metadata {
+/**
+ * A page's generateMetadata, for a page that exists in every language at the same path: its canonical and
+ * hreflang links, and what a shared link to it shows. A page's own openGraph replaces its parents' whole,
+ * so the share card its language's pages have (opengraph-image.tsx) is carried over from them.
+ */
+export function pageMetadata(locale: Locale, path: `/${string}`, extra: Metadata = {}) {
+  const fields = pageFields(locale, path, extra);
+  return async (_props: unknown, parent: ResolvingMetadata): Promise<Metadata> => ({
+    ...fields,
+    openGraph: { ...fields.openGraph, images: (await parent).openGraph?.images },
+  });
+}
+
+function pageFields(locale: Locale, path: `/${string}`, extra: Metadata): Metadata {
   const languages = Object.fromEntries(LOCALES.map((l) => [l, localePath(l, path)]));
   const title = typeof extra.title === "string" ? `${extra.title} · ${siteName(locale)}` : siteName(locale);
   const description = extra.description ?? PROFILE.summary[locale];
@@ -43,7 +55,8 @@ export function pageMetadata(locale: Locale, path: `/${string}`, extra: Metadata
       description: description ?? undefined,
       url: localePath(locale, path),
       locale: locale === "ja" ? "ja_JP" : "en_US",
-      images: PROFILE.photo ? [{ url: PROFILE.photo, alt: PROFILE.name[locale] }] : undefined,
     },
+    // Shown large, as the card is made to be.
+    twitter: { card: "summary_large_image" },
   };
 }

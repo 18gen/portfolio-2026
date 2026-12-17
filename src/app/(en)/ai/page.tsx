@@ -4,7 +4,7 @@ import { pageMetadata } from "@/features/site/metadata";
 
 const t = MESSAGES.en.aiPage;
 
-export const metadata = pageMetadata("en", "/ai", { title: t.title, description: t.description });
+export const generateMetadata = pageMetadata("en", "/ai", { title: t.title, description: t.description });
 
 export default function AiProfile() {
   return <AiProfilePage locale="en" />;
