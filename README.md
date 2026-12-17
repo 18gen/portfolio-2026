@@ -1,8 +1,20 @@
 # portfolio-2027
 
-Gen Ichihashi's portfolio, in English (`/`) and Japanese (`/ja`). The home page has four tabs: Biography, Experience, Work and Articles. The selected tab is a white pill that springs into place, and the tab row stays at the top of the window as the page scrolls (level with the profile on wide screens; on phones under the name, which stays at the top too, with a small photo popping in beside it). On a touch screen the panels can also be swiped sideways to the next tab. Every panel is rendered on the server, so its text is in the HTML.
+Gen Ichihashi's portfolio, in English (`/`) and Japanese (`/ja`), made for recruiters.
 
-The Biography tab is an **interactive biography** that the visitor writes. It opens with one sentence, and ⊕ sits at its end:
+The profile comes first: the photo, the name, "Medicine × Engineering", GitHub, LinkedIn, Instagram and Facebook, the email address with a button that copies it, and the résumé. On a computer the profile stays at the left as the page scrolls, the résumé is a picture of its first page that opens the PDF, and **Ask AI** sits beside the name. On a phone the profile is above the tabs, Résumé and Email are two buttons (Email opens the address and its copy button in a popup), and Ask AI is at the right end of the tab row. Pointing at the profile's buttons shows a label that says what each does.
+
+Below or beside it are three tabs: **Experience** (a timeline of jobs and schools), **Work** (projects that open in place, with pictures and short loops) and **Articles**. The selected tab is a white pill that springs into place, and the tab row stays at the top of the window as the page scrolls (level with the profile on wide screens; on phones under the name, which stays at the top too, with a small photo popping in beside it). On a touch screen the panels can also be swiped sideways to the next tab. Every panel is rendered on the server, so its text is in the HTML.
+
+## Pictures and loops
+
+- Pictures go through `next/image`: each is sent at the size it is drawn, as AVIF (WebP for browsers without it), and kept in caches for 31 days. **A picture that changes gets a new file name** (as the résumé's picture carries its month, `resume-2026-12.jpg`), so no cache keeps showing the old one.
+- The résumé's picture is fetched on computers only; a phone shows the Résumé button instead.
+- A project's loop (an `.mp4` beside its picture in `public/work`) plays when its row is open. On a computer every loop is fetched ahead, one at a time, once the page has loaded. On a phone or a tablet, or for a visitor saving data, a loop is fetched only as its row opens; until it arrives its first frame stands in for it. For a visitor asking for less motion no loop is fetched or played (`loopPolicy` in `src/features/sections/loops.ts`).
+
+## /bio, unlisted
+
+`/bio` and `/ja/bio` hold an **interactive biography** that the visitor writes. It is still in development: nothing links to it, and it asks search engines not to index it. It opens with one sentence, and ⊕ sits at its end:
 
 - **Drag ⊕** ahead of the text and the next words are written toward it, one at a time; drag it back to rewind. Dropped, ⊕ stays put and the text keeps filling until it gets there.
 - **Press below the text** to write toward the cursor: a click adds one word, holding keeps going until the text reaches the cursor.
@@ -16,7 +28,7 @@ The biography's text is English on both language versions; the words around it a
 
 ## For search engines and AI assistants
 
-The biography is written in the browser, so crawlers only see its first sentence. The facts are also published as plain text:
+The facts are also published as plain text:
 
 | | |
 | --- | --- |
@@ -25,7 +37,7 @@ The biography is written in the browser, so crawlers only see its first sentence
 | `/llms.txt` | The same facts as Markdown |
 | `/robots.txt`, `/sitemap.xml` | All crawlers allowed, AI training crawlers included; both languages listed with hreflang |
 
-"Ask AI about me", under the social links, opens on hover or click: ask ChatGPT with a prepared question, copy the same question for Claude, or open /ai.
+Ask AI opens on hover or click: ask ChatGPT with a prepared question, copy the same question for Claude, or open /ai.
 
 ## Setup
 
@@ -53,18 +65,22 @@ Stack: Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui on Base UI.
 ```
 src/
   app/
-    (en)/              English pages (/ and /ai) and their root layout
-    (ja)/ja/           Japanese pages (/ja and /ja/ai); (ja)/layout.tsx is their root layout
+    (en)/              English pages (/, /ai and /bio) and their root layout
+    (ja)/ja/           Japanese pages (/ja, /ja/ai and /ja/bio); (ja)/layout.tsx is their root layout
     llms.txt/, robots.ts, sitemap.ts, global-not-found.tsx
-    globals.css        global styles and theme tokens (incl. the spring easing)
+    globals.css        global styles and theme tokens (colours, easings, the focus ring, phone zoom)
   components/ui/       shadcn components (regenerate with `npx shadcn add`)
-  hooks/               generic React hooks
+  hooks/               generic React hooks (useCopy, useLatest)
+  lib/                 small shared helpers: cn, prefersReducedMotion, TEXT_LINK
   features/
     site/              the home page, the shared <html>, metadata, SITE_URL
-    sections/          the tabs (section-tabs.tsx) and the Experience, Work and Articles lists
+    profile/           the facts about Gen (profile.ts), and the profile: header, contact links, résumé
+                       picture, social links, hover labels, the name that stays at the top on phones
+    sections/          the tabs (section-tabs.tsx), the Experience, Work and Articles lists, their content,
+                       and how pictures and loops are loaded (work-pictures.ts, loops.ts)
     i18n/              locales, interface copy in both languages, the language switch
-    ai/                /ai page, JSON-LD, llms.txt and "Ask AI about me"
-    bio/
+    ai/                /ai page, JSON-LD, llms.txt and Ask AI
+    bio/               the interactive biography at /bio
       model/           pure logic, no React: content, text, generator, reducer (+ tests)
       session.ts       the live state: model, ⊕, pointer, writer loop (read with useSyncExternalStore)
       scene.ts         what to draw for a given state: links, crosshair, readout, chips (+ tests)
@@ -74,17 +90,17 @@ src/
       hooks/           pointer and keyboard handling for ⊕, the canvas and the words
       components/      the biography UI
       constants.ts     copy and tuning values
-    profile/           the facts about Gen: names, summary, status, links
 ```
 
 Rendering is pure: the DOM is measured only in layout effects and event handlers, and anything time-based is drawn against a timestamp kept in the session.
 
 ## Editing
 
-- **Profile** (names, summary, status, links): `src/features/profile/profile.ts`. The home page, /ai, JSON-LD and llms.txt are all built from it; bump `updated` when a fact changes. The photo is `public/profile.jpg`.
+- **Profile** (names, headline, summary, status, email, résumé, links): `src/features/profile/profile.ts`. The home page, /ai, JSON-LD and llms.txt are all built from it; bump `updated` when a fact changes. The photo is `public/profile.jpg`.
+- **Résumé**: `resume` in the same file is the PDF's link. On a computer the profile shows a picture of its first page, `resumePreview`: when the résumé changes, save the new picture under a new name (the month in it, as `resume-2026-12.jpg`) and point `resumePreview` at it.
 - **Experience**: `EXPERIENCE` in `src/features/sections/content.ts`: the jobs (role, company, first and last month, what was done, tools), the schools and the year of birth, in English and Japanese. The timeline works out its own order, lanes and colours from the months: the nearest lane beside main is orange, the next yellow, the next red. A logo is a square picture in `public/experience`; an entry without one has no tile.
-- **Work, Articles**: `WORK` and `ARTICLES` in the same file, each entry in English and Japanese, with pictures and videos in `public/work` and `public/articles`. Entries marked `draft: true` are placeholders in [brackets]: the home page shows them, while /ai, JSON-LD and llms.txt leave them out. Replace the text and remove the flag.
-- **Interface copy** (tab names, the Ask AI menu, /ai headings) in both languages: `src/features/i18n/messages.ts`.
+- **Work, Articles**: `WORK` and `ARTICLES` in the same file, each entry in English and Japanese, with pictures and videos in `public/work` and `public/articles`; a changed picture gets a new file name (see Pictures and loops). Entries marked `draft: true` are placeholders in [brackets]: the home page shows them, while /ai, JSON-LD and llms.txt leave them out. Replace the text and remove the flag.
+- **Interface copy** (tab names, the profile's buttons and hover labels, the Ask AI menu, /ai headings) in both languages: `src/features/i18n/messages.ts`.
 - **Biography text**: `src/features/bio/model/content.ts`. `SEED_TEXT` is the fixed first sentence; `CANDIDATES` are the sentences the generator can write. The sentences marked as placeholders only restate the real facts and should be replaced.
 - **Copy and feel** (labels, gesture distances, writing speed, dial size): `src/features/bio/constants.ts`.
 
