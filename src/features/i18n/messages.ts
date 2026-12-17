@@ -6,7 +6,15 @@ import type { Locale } from "./locale";
 export const MESSAGES = {
   en: {
     language: { label: "Language" },
-    profile: { social: "Social links" },
+    profile: {
+      social: "Social links",
+      contact: "Contact",
+      resume: "Résumé",
+      email: "Email",
+      copyEmail: "Copy email address",
+      copied: "Email address copied",
+      copyFailed: "Could not copy the email address",
+    },
     sections: {
       label: "Sections",
       experience: "Experience",
@@ -75,7 +83,15 @@ export const MESSAGES = {
   },
   ja: {
     language: { label: "言語" },
-    profile: { social: "SNS" },
+    profile: {
+      social: "SNS",
+      contact: "連絡先",
+      resume: "レジュメ",
+      email: "メール",
+      copyEmail: "メールアドレスをコピー",
+      copied: "メールアドレスをコピーしました",
+      copyFailed: "メールアドレスをコピーできません",
+    },
     sections: {
       label: "セクション",
       experience: "経歴",

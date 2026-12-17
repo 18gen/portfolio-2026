@@ -29,6 +29,7 @@ export function profileJsonLd(locale: Locale, path: `/${string}` = "/") {
         name: PROFILE.affiliation.name[locale],
         url: PROFILE.affiliation.url,
       },
+      email: PROFILE.email,
       knowsAbout: PROFILE.interests[locale],
       sameAs: PROFILE.links.map((link) => link.href),
     },

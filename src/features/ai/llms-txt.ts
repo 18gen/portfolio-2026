@@ -51,6 +51,11 @@ export function buildLlmsTxt(): string {
   }
   lines.push(
     "",
+    "## Contact",
+    "",
+    `- Email: ${PROFILE.email}`,
+    `- [Résumé](${PROFILE.resume}): a PDF`,
+    "",
     "## Pages",
     "",
     `- [Profile for AI and search](${siteUrl(localePath("en", "/ai"))}): these facts as a web page`,

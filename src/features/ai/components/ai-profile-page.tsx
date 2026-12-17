@@ -124,6 +124,16 @@ export function AiProfilePage({ locale }: { locale: Locale }) {
 
         <Section title={t.elsewhere}>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] leading-6">
+            <li>
+              <a href={`mailto:${PROFILE.email}`} className={`${LINK} text-foreground`}>
+                {MESSAGES[locale].profile.email} <span className="text-muted-foreground">{PROFILE.email}</span>
+              </a>
+            </li>
+            <li>
+              <a href={PROFILE.resume} target="_blank" rel="noopener noreferrer" className={`${LINK} text-foreground`}>
+                {MESSAGES[locale].profile.resume} <span className="text-muted-foreground">PDF</span>
+              </a>
+            </li>
             {PROFILE.links.map((link) => (
               <li key={link.network}>
                 <a href={link.href} rel="me noopener noreferrer" target="_blank" className={`${LINK} text-foreground`}>

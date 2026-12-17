@@ -21,14 +21,19 @@ export interface Profile {
   summary: Localized;
   /** One sentence to describe Gen by, offered on the /ai page. */
   oneLine: Localized;
-  /** A few words under the name on the home page: what Gen does, at a glance. */
-  headline: Localized;
+  /** Under the name on the home page, one short line each: what Gen does, at a glance. */
+  headline: Localized<readonly string[]>;
   /** Where things stand, e.g. "Now" → "Computer Science, University of Waterloo". */
   status: readonly { label: Localized; value: Localized }[];
   interests: Localized<readonly string[]>;
   affiliation: { name: Localized; url: string };
   /** Square image in /public; the initials are shown without it. */
   photo?: string;
+  /** Shown on the home page and the /ai page, so recruiters can write. */
+  email: string;
+  /** The résumé as a PDF anyone with the link can open. */
+  resume: string;
+  /** Work-related first: the order of the icons under the name. */
   links: readonly SocialLink[];
   /** ISO date of the last change to these facts. */
   updated: string;
@@ -47,8 +52,8 @@ export const PROFILE: Profile = {
     ja: "市橋 源は、ウォータールー大学でコンピュータサイエンスを学び、2027年4月に浜松医科大学医学科へ進む学生です。",
   },
   headline: {
-    en: "Software engineer · Medicine from April 2027",
-    ja: "ソフトウェアエンジニア · 2027年4月から医学部",
+    en: ["Software engineer", "Medical school from April 2027"],
+    ja: ["ソフトウェアエンジニア", "2027年4月から医学部"],
   },
   status: [
     {
@@ -66,10 +71,12 @@ export const PROFILE: Profile = {
   },
   affiliation: { name: { en: "University of Waterloo", ja: "ウォータールー大学" }, url: "https://uwaterloo.ca" },
   photo: "/profile.jpg",
+  email: "ichihashigen@gmail.com",
+  resume: "https://drive.google.com/file/d/1i6Dhdmmscaf88TFAWzoqazvFo0YGtQTs/view",
   links: [
-    { network: "instagram", label: "Instagram", href: "https://www.instagram.com/ichigen3215" },
     { network: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/gen-ichihashi/" },
     { network: "github", label: "GitHub", href: "https://github.com/18gen" },
+    { network: "instagram", label: "Instagram", href: "https://www.instagram.com/ichigen3215" },
     { network: "facebook", label: "Facebook", href: "https://www.facebook.com/ichihashigen" },
   ],
   updated: "2026-12-16",
