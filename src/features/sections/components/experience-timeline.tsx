@@ -2,7 +2,17 @@
 
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
-import { useId, useState, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -60,6 +70,48 @@ function vars(values: Record<`--${string}`, string>): CSSProperties {
   return values as CSSProperties;
 }
 
+/** A start row's height, and how far down it its point sits: the same on every screen. */
+const START_HEIGHT = 32;
+const START_NY = 16;
+/** How far above the end of its line a point's dot must stay: the curve's 8px, the dot's 6 and a little air. */
+const DOT_CLEAR = 20;
+/** What is left between an open job's words and the next row that has words of its own. */
+const AIR = 8;
+
+/** What lies below a job's row, measured from the top of its opened words. */
+interface Below {
+  /** Space with no words in it: the job's own gap, and the start rows after it, up to the next row that has words. */
+  room: number;
+  /** Where its line stops being free to carry dots: its own start, or a later job's start whose curve crosses it. */
+  lineEnds: number;
+}
+
+/**
+ * Start rows have nothing in the words' column, so an open job's words may run down beside them, along the
+ * job's own line, rather than push them down: only what does not fit there makes the timeline longer.
+ */
+function spaceBelow(items: readonly TimelineItem[]): Map<string, Below> {
+  const below = new Map<string, Below>();
+  items.forEach((item, index) => {
+    if (item.kind !== "job") return;
+    let room = item.space;
+    let lineEnds = Number.POSITIVE_INFINITY;
+    for (const next of items.slice(index + 1)) {
+      if (next.kind !== "start") break;
+      if (next.job === item.job || next.lane > item.lane) lineEnds = Math.min(lineEnds, room + START_NY);
+      room += START_HEIGHT + next.space;
+    }
+    below.set(item.job, { room, lineEnds });
+  });
+  return below;
+}
+
+/** An open job's words, as laid out: how tall they are, and how far down the last point's dot sits. */
+interface Measured {
+  height: number;
+  lastDot: number;
+}
+
 /**
  * Experience as a branch graph on a time scale. main, in blue, runs through the schools; each job is a
  * branch that leaves main where the job began and joins it again where it ended. Opening a job shows
@@ -84,6 +136,36 @@ export function ExperienceTimeline({
   const [open, setOpen] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const id = useId();
+
+  const below = useMemo(() => spaceBelow(items), [items]);
+  const panels = useRef(new Map<string, HTMLElement>());
+  const [measured, setMeasured] = useState<Record<string, Measured>>({});
+
+  // The words are laid out while closed too, only clipped, so they are measured before they first open.
+  useEffect(() => {
+    const measure = () => {
+      const next: Record<string, Measured> = {};
+      for (const [job, panel] of panels.current) {
+        const top = panel.getBoundingClientRect().top;
+        const dots = panel.querySelectorAll("[data-dot]");
+        const last = dots[dots.length - 1]?.getBoundingClientRect();
+        next[job] = { height: panel.offsetHeight, lastDot: last ? last.top + last.height / 2 - top : 0 };
+      }
+      setMeasured(next);
+    };
+    const observer = new ResizeObserver(measure);
+    for (const panel of panels.current.values()) observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
+
+  /** How far an open job's words run down beside the rows after it: never so far that a dot leaves its line. */
+  const overlap = (job: string): number => {
+    const size = measured[job];
+    const space = below.get(job);
+    if (!size || !space) return 0;
+    const free = space.lineEnds + size.height - size.lastDot - DOT_CLEAR;
+    return Math.max(0, Math.min(size.height, space.room - AIR, free));
+  };
 
   const focus = hover ?? open;
   const lit = (job: string) => !focus || job === open || job === hover;
@@ -113,13 +195,19 @@ export function ExperienceTimeline({
 
           if (item.kind === "start") {
             return (
-              <li key={item.key} aria-hidden className={cn(ROW, "[--ny:16px]")} {...pointing(item.job)}>
+              <li
+                key={item.key}
+                aria-hidden
+                className={ROW}
+                style={vars({ "--ny": `${START_NY}px` })}
+                {...pointing(item.job)}
+              >
                 <span className={cn(GUTTER, FADE)} style={{ color: item.color, opacity: textOpacity(item.job) }}>
                   {item.date}
                 </span>
                 {graph}
                 <div style={{ paddingBottom: item.space }}>
-                  <div className="h-8" />
+                  <div style={{ height: START_HEIGHT }} />
                 </div>
               </li>
             );
@@ -135,7 +223,11 @@ export function ExperienceTimeline({
                   {item.date}
                 </span>
                 {graph}
-                <div className="min-w-0" style={{ paddingBottom: item.space }}>
+                {/* Open, it runs down over the empty rows after it (see spaceBelow), above them so they take no pointer. */}
+                <div
+                  className="relative z-1 min-w-0 transition-[margin-bottom] duration-560 ease-calm motion-reduce:transition-none"
+                  style={{ paddingBottom: item.space, marginBottom: isOpen ? -overlap(item.job) : 0 }}
+                >
                   <button
                     type="button"
                     id={buttonId}
@@ -190,6 +282,10 @@ export function ExperienceTimeline({
                     {/* Clipped on three sides only: each point's dot sits out on the job's line, left of the words. */}
                     <div className="min-h-0 [clip-path:inset(0_0_0_-100vw)]">
                       <div
+                        ref={(panel) => {
+                          if (panel) panels.current.set(item.job, panel);
+                          else panels.current.delete(item.job);
+                        }}
                         className={cn(
                           "flex flex-col gap-2 pb-3.5 pl-(--indent) motion-reduce:transition-none",
                           isOpen
@@ -211,6 +307,7 @@ export function ExperienceTimeline({
                             <li key={text} className={cn(BODY, "relative py-2 text-[#e6edf3]")}>
                               <span
                                 aria-hidden
+                                data-dot=""
                                 className="absolute top-5 size-3 -translate-y-1/2 rounded-full shadow-[0_0_0_2px_#000] @md:top-[21px]"
                                 style={{
                                   left: `calc(${laneX(item.lane)} - var(--gw) - var(--gap) - var(--indent) - 6px)`,
