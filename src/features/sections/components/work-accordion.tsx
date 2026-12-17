@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { fetchLoop, queueLoops, useLoops } from "../loops";
 import { usePanelActive } from "../panel-active";
+import { backgroundOf, PANEL_SIZES, panelPicture, THUMB_SIZES, warmPanelPicture } from "../work-pictures";
 import { Dots, Filmstrip, type Shot } from "./work-gallery";
 
 /** One project, already in the page's language. */
@@ -57,8 +58,10 @@ interface Path {
 
 interface Flight extends Path {
   id: string;
-  /** The picture it carries: the first as a row opens, the one shown as it closes. */
-  poster: string;
+  /** The picture it carries, as a CSS background of a file already shown: the thumbnail as a row opens, the one shown as it closes. */
+  picture: string;
+  /** As a row opens, its first picture as the open row shows it, laid over the thumbnail as soon as it has loaded. */
+  sharp: string | null;
   /** The first picture, which fades in over the one shown as a row closes on another, to land as its thumbnail. */
   fadeTo: string | null;
   /** Which of the two ghosts carries it: one for the row that opens, one for the row that closes. */
@@ -100,9 +103,18 @@ function reducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** The file an <img> shows, once the browser has chosen one from its sizes. */
+function fileOf(element: Element | null | undefined): string | undefined {
+  return element instanceof HTMLImageElement && element.currentSrc ? element.currentSrc : undefined;
+}
+
 /** Recordings start once their row is open, muted, and never for people who asked for less motion. */
 function playMuted(video: HTMLVideoElement | null) {
-  if (!video || reducedMotion()) return;
+  if (!video) return;
+  // Until its first frame, the picture under it stands in: the file that picture already loaded, not another.
+  const still = fileOf(video.previousElementSibling);
+  if (still) video.poster = still;
+  if (reducedMotion()) return;
   video.muted = true;
   // The browser may refuse to autoplay (Low Power Mode, data saver); the poster stays in place then.
   video.play().catch(() => {});
@@ -262,9 +274,15 @@ export function WorkAccordion({
     const ghost = ghosts.current[flight.ghost];
     const item = items.find((entry) => entry.id === flight.id);
     if (!ghost || !item) return;
-    ghost.style.backgroundImage = `url("${flight.poster}")`;
+    ghost.style.backgroundImage = flight.picture;
+    ghost.querySelector("img")?.remove();
+    if (flight.sharp) {
+      const sharp = panelPicture(flight.sharp);
+      sharp.className = "absolute inset-0 size-full rounded-[inherit] object-cover";
+      ghost.prepend(sharp);
+    }
     const landing = landings.current[flight.ghost];
-    if (landing) landing.style.backgroundImage = flight.fadeTo ? `url("${flight.fadeTo}")` : "none";
+    if (landing) landing.style.backgroundImage = flight.fadeTo ?? "none";
     carrying.current[flight.ghost] = flight.id;
     const line = flight.line;
     const lineGhost = lineGhosts.current[flight.ghost];
@@ -331,7 +349,7 @@ export function WorkAccordion({
       show(next, 0);
       picking.current.delete(next);
       // Its other pictures load now, so that each is there as it scrolls into view.
-      for (const shot of opening.shots.slice(1)) new window.Image().src = shot.poster;
+      for (const shot of opening.shots.slice(1)) warmPanelPicture(shot.poster);
     }
 
     const box = root.current;
@@ -356,7 +374,8 @@ export function WorkAccordion({
       flights.push({
         id: opening.id,
         ghost: 0,
-        poster: opening.shots[0].poster,
+        picture: backgroundOf(fileOf(nextThumb)),
+        sharp: opening.shots[0].poster,
         fadeTo: null,
         from: rect(nextThumb),
         to: () => rect(nextMedia),
@@ -375,8 +394,9 @@ export function WorkAccordion({
       flights.push({
         id: closing.id,
         ghost: 1,
-        poster: closing.shots[at].poster,
-        fadeTo: at > 0 ? closing.shots[0].poster : null,
+        picture: backgroundOf(fileOf(tracks.current.get(closing.id)?.querySelectorAll("img")[at]), fileOf(previousThumb)),
+        sharp: null,
+        fadeTo: at > 0 ? backgroundOf(fileOf(previousThumb)) : null,
         from: rect(previousMedia),
         to: () => rect(previousThumb),
         radius: [10, 6],
@@ -415,6 +435,10 @@ export function WorkAccordion({
                 <AccordionItem key={item.id} value={item.id} className="border-white/8">
                   <AccordionPrimitive.Header className="m-0">
                     <AccordionPrimitive.Trigger
+                      // The open picture starts loading as the row is pointed at, focused or pressed.
+                      onPointerEnter={() => warmPanelPicture(item.shots[0].poster)}
+                      onPointerDown={() => warmPanelPicture(item.shots[0].poster)}
+                      onFocus={() => warmPanelPicture(item.shots[0].poster)}
                       className={cn(
                         "group/trigger flex min-h-18 w-full cursor-pointer items-center rounded-sm py-[9px] text-left",
                         "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-hot",
@@ -443,7 +467,7 @@ export function WorkAccordion({
                           alt=""
                           width={960}
                           height={540}
-                          unoptimized
+                          sizes={THUMB_SIZES}
                           className={cn(
                             "block aspect-video w-(--thumb) max-w-none flex-none rounded-md bg-[#0b0b0c] object-cover outline-1 -outline-offset-1 outline-white/10",
                             "opacity-82 transition-opacity duration-160 group-hover/trigger:opacity-100",
@@ -546,13 +570,12 @@ export function WorkAccordion({
                           >
                             {item.shots.map((shot, index) => (
                               <div key={shot.poster} className="relative h-full w-full flex-none snap-start snap-always">
-                                <Image src={shot.poster} alt={shot.alt} fill unoptimized className="object-cover" />
+                                <Image src={shot.poster} alt={shot.alt} fill sizes={PANEL_SIZES} className="object-cover" />
                                 {/* Until its loop is in memory, the poster (the loop's first frame) stands in for it. */}
                                 {isOpen && !isFlying && index === at && shot.video && loops.has(shot.video) && (
                                   <video
                                     ref={playMuted}
                                     src={loops.get(shot.video)}
-                                    poster={shot.poster}
                                     aria-hidden
                                     muted
                                     loop

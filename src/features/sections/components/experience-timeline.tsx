@@ -399,7 +399,7 @@ function Chevron({ open, className }: { open: boolean; className?: string }) {
 function Logo({ src }: { src: string }) {
   return (
     <span className="flex size-(--tile) flex-none overflow-hidden rounded-[calc(var(--tile)/4)] bg-white">
-      <Image src={src} alt="" width={160} height={160} unoptimized className="size-full object-cover" />
+      <Image src={src} alt="" width={160} height={160} sizes="40px" className="size-full object-cover" />
     </span>
   );
 }

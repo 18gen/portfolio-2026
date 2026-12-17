@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { STRIP_SIZES } from "../work-pictures";
+
 /** One picture of a project, already in the page's language. */
 export interface Shot {
   /** A 16:9 still. The first is the row's thumbnail and the picture that flies. */
@@ -111,7 +113,7 @@ export function Filmstrip(choice: Choice) {
             index === at ? "opacity-100 shadow-[0_0_0_1.5px_#fafafa]" : "opacity-50 hover:opacity-85",
           )}
         >
-          <Image src={shot.poster} alt="" width={960} height={540} unoptimized className="size-full object-cover" />
+          <Image src={shot.poster} alt="" width={960} height={540} sizes={STRIP_SIZES} className="size-full object-cover" />
           {shot.video && (
             <Play
               aria-hidden

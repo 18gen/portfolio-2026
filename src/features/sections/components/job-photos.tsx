@@ -139,7 +139,8 @@ export function JobPhotos({ photos, copy }: { photos: readonly JobPhotoItem[]; c
                 alt={photo.alt}
                 width={720}
                 height={480}
-                unoptimized
+                // --photo-w: 180px, and 240px once the timeline is @md (28rem) wide.
+                sizes="(min-width: 32rem) 240px, 180px"
                 className="block h-(--photo-h) w-(--photo-w) rounded-lg bg-[#0b0b0c] object-cover outline-1 -outline-offset-1 outline-white/10"
               />
             </li>

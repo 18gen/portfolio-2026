@@ -1,7 +1,10 @@
 import { ArrowUpRight, FileText } from "lucide-react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 
 import { cn } from "@/lib/utils";
+
+/** A transparent pixel: the picture below lg, where the preview is hidden. */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 /**
  * The résumé on a computer: the top 70% of its first page as a picture, fading into the page at its foot,
@@ -25,6 +28,12 @@ export function ResumePreview({
   note: string;
   className?: string;
 }) {
+  // Shown from lg only, where it is the largest thing on the first screen: fetched early and first there, and
+  // never below lg, where no source matches and the <img> keeps an empty picture.
+  const {
+    props: { srcSet, sizes, ...image },
+  } = getImageProps({ src, alt: "", width: 816, height: 1056, sizes: "272px", loading: "eager", fetchPriority: "high" });
+
   return (
     <a
       href={href}
@@ -37,7 +46,10 @@ export function ResumePreview({
     >
       {/* The fade is a mask on the picture alone, so neither the focus ring nor the button fades with it. */}
       <span className="block aspect-[816/739] overflow-hidden rounded-t-[10px] bg-white [mask-image:linear-gradient(#000_30%,transparent)]">
-        <Image src={src} alt="" width={816} height={1056} sizes="272px" className="w-full" />
+        <picture>
+          <source media="(min-width: 64rem)" srcSet={srcSet} sizes={sizes} />
+          <img {...image} src={BLANK} alt="" className="w-full" />
+        </picture>
       </span>
       <span
         className={cn(
