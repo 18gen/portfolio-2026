@@ -63,7 +63,7 @@ export function ExperienceList({ experience, locale }: { experience: Experience;
             alt: photo.alt[locale],
             label: t.photo(index + 1, all.length),
           })),
-          photosLabel: t.photos(entry.org[locale]),
+          photosCopy: { label: t.photos(entry.org[locale]), previous: t.previous, next: t.next },
         };
       }
       case "start":

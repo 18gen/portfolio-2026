@@ -17,7 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import type { LineStyle } from "../timeline";
-import { type JobPhotoItem, JobPhotos } from "./job-photos";
+import { type JobPhotoItem, JobPhotos, type JobPhotosCopy } from "./job-photos";
 
 /** How a row joins the graph: main above and below it, the lines that pass it, and the space after it. */
 interface Graph {
@@ -48,9 +48,9 @@ export type TimelineItem = Graph & { key: string; date: string } & (
         tech: readonly string[];
         points: readonly string[];
         logo?: string;
-        /** Shown after the points, in a row that scrolls sideways with a dot for each under it, named by photosLabel. */
+        /** Shown after the points, in a row that scrolls sideways, with a dot for each and two arrows under it. */
         photos?: readonly JobPhotoItem[];
-        photosLabel: string;
+        photosCopy: JobPhotosCopy;
       }
     | { kind: "start"; job: string; lane: number; color: string }
     | { kind: "school"; name: string; detail: string; status: string; planned: boolean; logo?: string }
@@ -327,7 +327,7 @@ export function ExperienceTimeline({
                             </li>
                           ))}
                         </ul>
-                        {item.photos && item.photos.length > 0 && <JobPhotos photos={item.photos} label={item.photosLabel} />}
+                        {item.photos && item.photos.length > 0 && <JobPhotos photos={item.photos} copy={item.photosCopy} />}
                       </div>
                     </div>
                   </div>

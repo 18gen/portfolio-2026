@@ -1,7 +1,10 @@
 "use client";
 
+import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+
+import { cn } from "@/lib/utils";
 
 import { Dots } from "./work-gallery";
 
@@ -11,6 +14,14 @@ export interface JobPhotoItem {
   alt: string;
   /** Names its dot: "Show photo 2 of 6". */
   label: string;
+}
+
+/** The row's words, in the page's language. */
+export interface JobPhotosCopy {
+  /** Names the row and its dots: "Photos from GeeseHacks". */
+  label: string;
+  previous: string;
+  next: string;
 }
 
 /**
@@ -25,12 +36,13 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
  * A job's photos, all one size, in a row that scrolls sideways, with a dot for each photo under it. The
  * first photo starts at the row's left edge; each after it stops a little in from there, the one before it
  * showing; the last stops flush with the right edge, where the row ends. A finger or a trackpad moves it,
- * and the row is theirs to swipe, not the tabs'. A dot scrolls to its photo.
+ * and the row is theirs to swipe, not the tabs'. A dot scrolls to its photo, and the two small arrows at the
+ * dots' right move one photo either way.
  */
-export function JobPhotos({ photos, label }: { photos: readonly JobPhotoItem[]; label: string }) {
+export function JobPhotos({ photos, copy }: { photos: readonly JobPhotoItem[]; copy: JobPhotosCopy }) {
   const track = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
-  /** The photo a dot sent the row to, while it is on its way: the dots skip the ones it passes. */
+  /** The photo a dot or an arrow sent the row to, while it is on its way: the dots skip the ones it passes. */
   const picking = useRef<number | null>(null);
   const [at, setAt] = useState(0);
   const last = photos.length - 1;
@@ -82,7 +94,7 @@ export function JobPhotos({ photos, label }: { photos: readonly JobPhotoItem[]; 
     setAt(index);
   };
 
-  // A swipe or a wheel takes over from a dot's scroll still on its way.
+  // A swipe or a wheel takes over from a dot's or an arrow's scroll still on its way.
   const letGo = () => {
     picking.current = null;
   };
@@ -91,12 +103,12 @@ export function JobPhotos({ photos, label }: { photos: readonly JobPhotoItem[]; 
 
   return (
     // Sized so the next photo always shows only in part: about 1.3 photos fit on a phone, 1.8 on a wide screen.
-    // data-beside-line: the job's line in the timeline runs on until past the photos and their dots.
+    // data-beside-line: the job's line in the timeline runs on until past the photos and the row under them.
     <div data-beside-line="" className="mt-1.5 [--photo-h:120px] [--photo-w:calc(var(--photo-h)*1.5)] @md:[--photo-h:160px]">
       <div
         ref={track}
         role="region"
-        aria-label={label}
+        aria-label={copy.label}
         // Arrow keys scroll it once it has focus.
         tabIndex={0}
         data-own-swipe=""
@@ -135,9 +147,39 @@ export function JobPhotos({ photos, label }: { photos: readonly JobPhotoItem[]; 
         </ul>
       </div>
       {photos.length > 1 && (
-        // The same dots as a project's pictures on a phone; -ml-1 lines the first up with the photos' edge.
-        <Dots shots={shots} at={at} label={label} onPick={go} className="mt-0.5 -ml-1 justify-start" />
+        <div className="mt-0.5 flex items-center justify-between">
+          {/* The same dots as a project's pictures on a phone; -ml-1 lines the first up with the photos' edge. */}
+          <Dots shots={shots} at={at} label={copy.label} onPick={go} className="-ml-1 justify-start" />
+          {/* -mr-2 brings the last chevron in line with the photos' right edge. */}
+          <div className="-mr-2 flex">
+            <Step icon={ChevronLeft} label={copy.previous} off={at === 0} onClick={() => go(at - 1)} />
+            <Step icon={ChevronRight} label={copy.next} off={at === last} onClick={() => go(at + 1)} />
+          </div>
+        </div>
       )}
     </div>
+  );
+}
+
+/**
+ * A bare chevron, no ring or fill, that moves the row one photo: grey, white under the pointer. At an end it
+ * dims and does nothing, but stays in the tab order (aria-disabled, not disabled), so focus is not lost when
+ * pressing it reaches the end.
+ */
+function Step({ icon: Icon, label, off, onClick }: { icon: LucideIcon; label: string; off: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-disabled={off}
+      onClick={off ? undefined : onClick}
+      className={cn(
+        "grid size-8 place-items-center rounded-full text-muted-foreground transition-[color,opacity] duration-160",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
+        off ? "cursor-default opacity-30" : "cursor-pointer hover:text-foreground",
+      )}
+    >
+      <Icon className="size-4" aria-hidden />
+    </button>
   );
 }
