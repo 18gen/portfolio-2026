@@ -37,11 +37,9 @@ export const MESSAGES = {
       team: (name: string) => `${name} team`,
       tools: "Tools",
       done: "What I did",
-      // Names a job's strip of photos, and the dots and buttons under it.
+      // Names a job's strip of photos, and each photo's dot under it.
       photos: (org: string) => `Photos from ${org}`,
       photo: (n: number, of: number) => `Show photo ${n} of ${of}`,
-      previous: "Previous photo",
-      next: "Next photo",
     },
     // The biography's own English copy, kept with the biography.
     bio: { section: COPY.section, reset: COPY.reset, hints: COPY.hints, status: COPY.status },
@@ -105,8 +103,6 @@ export const MESSAGES = {
       done: "取り組んだこと",
       photos: (org: string) => `${org}の写真`,
       photo: (n: number, of: number) => `${n}枚目を表示（全${of}枚）`,
-      previous: "前の写真",
-      next: "次の写真",
     },
     bio: {
       section: "インタラクティブな自己紹介",

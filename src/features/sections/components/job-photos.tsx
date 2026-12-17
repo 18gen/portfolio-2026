@@ -1,10 +1,7 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react";
 
 import { Dots } from "./work-gallery";
 
@@ -16,40 +13,44 @@ export interface JobPhotoItem {
   label: string;
 }
 
-/** The row's words, in the page's language. */
-export interface JobPhotosCopy {
-  /** Names the row and its dots: "Photos from GeeseHacks". */
-  label: string;
-  previous: string;
-  next: string;
-}
-
-/** How far the row's right edge fades while there is more to scroll to. */
-const FADE = "24px";
+/**
+ * How far in from the row's left edge each photo stops, after the first: the one before it peeks in by
+ * this less the gap between them (8px), so the row reads as going on to the left too.
+ */
+const PEEK = 24;
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * A job's photos, all one size, in a row that scrolls sideways, with a dot for each photo under it and a
- * button either way. Every stop has one whole photo at the row's left edge, the last one too: the row runs
- * on past it by the width of the rest, so nothing is ever cut on the left. A finger or a trackpad moves it,
- * and the row is theirs to swipe, not the tabs'. The right edge fades while there is more beyond it.
+ * A job's photos, all one size, in a row that scrolls sideways, with a dot for each photo under it. The
+ * first photo starts at the row's left edge; each after it stops a little in from there, the one before it
+ * showing; the last stops flush with the right edge, where the row ends. A finger or a trackpad moves it,
+ * and the row is theirs to swipe, not the tabs'. A dot scrolls to its photo.
  */
-export function JobPhotos({ photos, copy }: { photos: readonly JobPhotoItem[]; copy: JobPhotosCopy }) {
+export function JobPhotos({ photos, label }: { photos: readonly JobPhotoItem[]; label: string }) {
   const track = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
-  /** The photo a dot or a button sent the row to, while it is on its way: the dots skip the ones it passes. */
+  /** The photo a dot sent the row to, while it is on its way: the dots skip the ones it passes. */
   const picking = useRef<number | null>(null);
   const [at, setAt] = useState(0);
-  const [more, setMore] = useState(true);
+  const last = photos.length - 1;
 
-  /** Notes how far the row has scrolled: which photo is at its left edge, and whether there is more. */
+  /** Where the row stops for each photo, as the snapping below puts it: the same numbers, for the dots. */
+  const stop = (row: HTMLDivElement, index: number) => {
+    const end = row.scrollWidth - row.clientWidth;
+    const left = items.current[index]?.offsetLeft;
+    if (left === undefined) return Infinity;
+    return index === last ? end : Math.min(end, Math.max(0, left - PEEK));
+  };
+
+  /** Notes which photo the row has stopped at, or is nearest. */
   const settle = () => {
     const row = track.current;
-    if (!row) return;
-    setMore(row.scrollLeft < row.scrollWidth - row.clientWidth - 1);
-    const distance = (index: number) => Math.abs((items.current[index]?.offsetLeft ?? Infinity) - row.scrollLeft);
-    const index = photos.reduce((best, _, i) => (distance(i) < distance(best) ? i : best), 0);
+    // A row in a tab that isn't shown has no width, and every stop would read as 0.
+    if (!row || row.clientWidth === 0) return;
+    const distance =(index: number) => Math.abs(stop(row, index) - row.scrollLeft);
+    // On a tie the later wins: in a row wide enough for the last two photos to share the end, the end is the last's.
+    const index = photos.reduce((best, _, i) => (distance(i) <= distance(best) ? i : best), 0);
     if (picking.current !== null) {
       if (index !== picking.current) return;
       picking.current = null;
@@ -68,25 +69,25 @@ export function JobPhotos({ photos, copy }: { photos: readonly JobPhotoItem[]; c
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** Scrolls exactly to one photo: a step is always one photo, however wide the row. */
+  /** Scrolls exactly to a photo's stop. */
   const go = (index: number) => {
     const row = track.current;
-    const item = items.current[index];
-    if (!row || !item) return;
-    if (Math.abs(row.scrollLeft - item.offsetLeft) > 1) {
+    if (!row) return;
+    const left = stop(row, index);
+    if (!Number.isFinite(left)) return;
+    if (Math.abs(row.scrollLeft - left) > 1) {
       picking.current = index;
-      row.scrollTo({ left: item.offsetLeft, behavior: reducedMotion() ? "instant" : "smooth" });
+      row.scrollTo({ left, behavior: reducedMotion() ? "instant" : "smooth" });
     }
     setAt(index);
   };
 
-  // A swipe or a wheel takes over from a dot or a button still on its way.
+  // A swipe or a wheel takes over from a dot's scroll still on its way.
   const letGo = () => {
     picking.current = null;
   };
 
   const shots = photos.map((photo) => ({ poster: photo.src, alt: photo.alt, label: photo.label }));
-  const last = photos.length - 1;
 
   return (
     // Sized so the next photo always shows only in part: about 1.3 photos fit on a phone, 1.8 on a wide screen.
@@ -95,7 +96,7 @@ export function JobPhotos({ photos, copy }: { photos: readonly JobPhotoItem[]; c
       <div
         ref={track}
         role="region"
-        aria-label={copy.label}
+        aria-label={label}
         // Arrow keys scroll it once it has focus.
         tabIndex={0}
         data-own-swipe=""
@@ -106,23 +107,20 @@ export function JobPhotos({ photos, copy }: { photos: readonly JobPhotoItem[]; c
         }}
         onPointerDown={letGo}
         onWheel={letGo}
-        className={cn(
-          // relative: the photos' offsetLeft is measured from the row, the place each one scrolls to.
-          "relative snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-lg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-          "[mask-image:linear-gradient(to_right,black_calc(100%-var(--fade)),transparent)]",
-          "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-hot",
-        )}
-        style={{ "--fade": more ? FADE : "0px" } as CSSProperties}
+        // relative: the photos' offsetLeft is measured from the row. The scroll padding is the peek: a photo's
+        // snap-start stops PEEK short of it, but the first, which has nothing before it, stops at 0.
+        className="relative snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-lg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-hot"
+        style={{ scrollPaddingLeft: PEEK }}
       >
-        {/* The padding after the last photo is the row's width less one photo, so the last can reach the left edge. */}
-        <ul className="flex w-max gap-2 pr-[calc(100%-var(--photo-w))]">
+        <ul className="flex w-max gap-2">
           {photos.map((photo, index) => (
             <li
               key={photo.src}
               ref={(item) => {
                 items.current[index] = item;
               }}
-              className="flex-none snap-start"
+              // The last lines up with the row's right edge: the end of the row is its stop.
+              className="flex-none snap-start last:snap-end"
             >
               <Image
                 src={photo.src}
@@ -137,37 +135,9 @@ export function JobPhotos({ photos, copy }: { photos: readonly JobPhotoItem[]; c
         </ul>
       </div>
       {photos.length > 1 && (
-        <div className="mt-2.5 flex items-center justify-between gap-3">
-          {/* The same dots as a project's pictures on a phone; -ml-1 lines the first up with the photos' edge. */}
-          <Dots shots={shots} at={at} label={copy.label} onPick={go} className="-ml-1 justify-start" />
-          <div className="flex gap-2">
-            <Step icon={ChevronLeft} label={copy.previous} off={at === 0} onClick={() => go(Math.max(0, at - 1))} />
-            <Step icon={ChevronRight} label={copy.next} off={at === last} onClick={() => go(Math.min(last, at + 1))} />
-          </div>
-        </div>
+        // The same dots as a project's pictures on a phone; -ml-1 lines the first up with the photos' edge.
+        <Dots shots={shots} at={at} label={label} onPick={go} className="mt-0.5 -ml-1 justify-start" />
       )}
     </div>
-  );
-}
-
-/**
- * A round button that moves the row one photo. At an end it dims and does nothing, but stays in the tab
- * order (aria-disabled, not disabled), so focus is not lost when pressing it reaches the end.
- */
-function Step({ icon: Icon, label, off, onClick }: { icon: LucideIcon; label: string; off: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-disabled={off}
-      onClick={onClick}
-      className={cn(
-        "grid size-9 place-items-center rounded-full bg-white/5 text-foreground ring-1 ring-white/14",
-        "transition-[background-color,opacity] duration-160 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
-        off ? "cursor-default opacity-35" : "cursor-pointer hover:bg-white/12",
-      )}
-    >
-      <Icon className="size-4" aria-hidden />
-    </button>
   );
 }
