@@ -37,6 +37,8 @@ export const MESSAGES = {
       team: (name: string) => `${name} team`,
       tools: "Tools",
       done: "What I did",
+      // Names a job's strip of photos.
+      photos: (org: string) => `Photos from ${org}`,
     },
     // The biography's own English copy, kept with the biography.
     bio: { section: COPY.section, reset: COPY.reset, hints: COPY.hints, status: COPY.status },
@@ -98,6 +100,7 @@ export const MESSAGES = {
       team: (name: string) => `${name} チーム`,
       tools: "使用技術",
       done: "取り組んだこと",
+      photos: (org: string) => `${org}の写真`,
     },
     bio: {
       section: "インタラクティブな自己紹介",

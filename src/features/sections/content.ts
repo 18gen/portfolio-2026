@@ -26,6 +26,15 @@ export interface JobEntry {
   tech: readonly string[];
   /** A square picture in /public, shown in a tile before the name. Without one, the words start right after the line. */
   logo?: string;
+  /** Photos from the job, in the order they are shown: a strip that scrolls sideways under what was done. */
+  photos?: readonly JobPhoto[];
+}
+
+/** A 3:2 photo in /public, shown in a job's strip. */
+export interface JobPhoto {
+  src: string;
+  /** What it shows, for someone who cannot see it. */
+  alt: Localized;
 }
 
 export interface SchoolEntry {
@@ -167,6 +176,32 @@ export const EXPERIENCE: Experience = {
       },
       tech: ["Management"],
       logo: "/experience/geesehacks.png",
+      photos: [
+        {
+          src: "/experience/geesehacks-organizers.jpg",
+          alt: {
+            en: "Organizers gathered round a laptop at the front of a lecture hall",
+            ja: "講義室の前で、ノートパソコンを囲む運営メンバー",
+          },
+        },
+        { src: "/experience/geesehacks-hall.jpg", alt: { en: "A lecture hall full of participants", ja: "参加者でいっぱいの講義室" } },
+        { src: "/experience/geesehacks-team.jpg", alt: { en: "The organizing team together", ja: "運営チームの集合写真" } },
+        {
+          src: "/experience/geesehacks-geese.jpg",
+          alt: {
+            en: "Organizers holding up the GeeseHacks logo and a hand-drawn goose",
+            ja: "GeeseHacksのロゴと手描きのガチョウを掲げる運営メンバー",
+          },
+        },
+        { src: "/experience/geesehacks-lift.jpg", alt: { en: "Organizers lifting a teammate overhead", ja: "メンバーを担ぎ上げる運営チーム" } },
+        {
+          src: "/experience/geesehacks-chart.jpg",
+          alt: {
+            en: "A chart of the top five places' dollar totals, from 5:40 to 8:00 PM",
+            ja: "午後5時40分から8時までの、上位5位の金額の推移を示すグラフ",
+          },
+        },
+      ],
     },
     {
       id: "kagayaki",

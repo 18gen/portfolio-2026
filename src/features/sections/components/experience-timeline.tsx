@@ -7,6 +7,7 @@ import { useId, useState, type CSSProperties, type FocusEvent, type PointerEvent
 import { cn } from "@/lib/utils";
 
 import type { LineStyle } from "../timeline";
+import { type JobPhotoItem, JobPhotos } from "./job-photos";
 
 /** How a row joins the graph: main above and below it, the lines that pass it, and the space after it. */
 interface Graph {
@@ -37,6 +38,9 @@ export type TimelineItem = Graph & { key: string; date: string } & (
         tech: readonly string[];
         points: readonly string[];
         logo?: string;
+        /** Shown after the points, in a row that scrolls sideways, named by photosLabel. */
+        photos?: readonly JobPhotoItem[];
+        photosLabel: string;
       }
     | { kind: "start"; job: string; lane: number; color: string }
     | { kind: "school"; name: string; detail: string; status: string; planned: boolean; logo?: string }
@@ -59,7 +63,7 @@ function vars(values: Record<`--${string}`, string>): CSSProperties {
 /**
  * Experience as a branch graph on a time scale. main, in blue, runs through the schools; each job is a
  * branch that leaves main where the job began and joins it again where it ended. Opening a job shows
- * its team, its tools and what was done there. The open job stays bright; pointing at another one
+ * its team, its tools and what was done there, then any photos from it. The open job stays bright; pointing at another one
  * lights it too, and the rest step back.
  *
  * Sizes are CSS variables on the list, so the narrow and wide layouts differ only in CSS:
@@ -176,7 +180,8 @@ export function ExperienceTimeline({
                     role="region"
                     aria-labelledby={buttonId}
                     className={cn(
-                      "grid motion-reduce:transition-none",
+                      // One column no wider than the row: a strip of photos inside scrolls rather than widening it.
+                      "grid grid-cols-[minmax(0,1fr)] motion-reduce:transition-none",
                       isOpen
                         ? "visible grid-rows-[1fr] [transition:grid-template-rows_560ms_var(--ease-calm)]"
                         : "invisible grid-rows-[0fr] [transition:grid-template-rows_560ms_var(--ease-calm),visibility_0s_linear_560ms]",
@@ -216,6 +221,7 @@ export function ExperienceTimeline({
                             </li>
                           ))}
                         </ul>
+                        {item.photos && item.photos.length > 0 && <JobPhotos photos={item.photos} label={item.photosLabel} />}
                       </div>
                     </div>
                   </div>

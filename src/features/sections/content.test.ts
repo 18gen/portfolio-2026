@@ -3,13 +3,20 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ARTICLES, WORK } from "./content";
+import { ARTICLES, EXPERIENCE, WORK } from "./content";
 
 describe("ARTICLES", () => {
   it("lists the articles newest first", () => {
     // ISO dates sort as text; an article without a date can sit anywhere.
     const dates = ARTICLES.flatMap((entry) => (entry.date ? [entry.date] : []));
     expect(dates).toEqual([...dates].sort().reverse());
+  });
+});
+
+describe("EXPERIENCE", () => {
+  it("has every job's photos in /public", () => {
+    const files = EXPERIENCE.jobs.flatMap((job) => (job.photos ?? []).map((photo) => photo.src));
+    expect(files.filter((file) => !existsSync(join(process.cwd(), "public", file)))).toEqual([]);
   });
 });
 
