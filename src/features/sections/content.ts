@@ -97,7 +97,7 @@ export interface WorkShot {
 }
 
 /** Where a project's link goes besides GitHub. */
-export type WorkLink = "github" | "protopedia" | "sketchfab" | "site";
+export type WorkLink = "github" | "protopedia" | "sketchfab" | "appstore" | "site";
 
 export interface ArticleEntry extends Entry {
   /** ISO date, e.g. 2026-11-26, when it is known. */
@@ -301,6 +301,33 @@ export const WORK: readonly WorkEntry[] = [
       { poster: "/work/communify-architecture.jpg", alt: { en: "How Communify is built", ja: "Communifyのシステム構成図" } },
     ],
     href: "https://github.com/shauraya-mohan/uofthacks-13",
+  },
+  {
+    id: "hibikey",
+    title: { en: "Hibikey", ja: "Hibikey" },
+    summary: {
+      en: "A keyboard that writes across languages. It explains the message you got, rewrites your reply in the tone you pick, and takes edits like \"a bit more formal\", all without leaving the chat.",
+      ja: "AI翻訳キーボード。届いたメッセージの意味を説明し、自分の返事を選んだトーンに書き換え、「もう少し丁寧に」のような指示にも応えます。翻訳アプリとチャットを行き来する必要はありません。",
+    },
+    meta: { en: "Shipped on the App Store", ja: "App Storeで公開" },
+    year: 2026,
+    tech: ["Swift", "SwiftUI", "Supabase", "Groq", "Whisper", "DeepL"],
+    poster: "/work/hibikey.jpg",
+    posterAlt: {
+      en: "Three screens of the keyboard in a chat: a reply idea for the message received, tones for what was typed, and the same reply made more formal",
+      ja: "チャットでのキーボードの3画面。届いたメッセージへの返事の案、入力した文のトーン違い、より丁寧に書き直した返事",
+    },
+    gallery: [
+      {
+        poster: "/work/hibikey-refine.jpg",
+        alt: {
+          en: "The keyboard itself, asking for \"bit more formal\" in plain words, and the reply sent",
+          ja: "キーボード本体、「bit more formal」と言葉で指示しているところ、送信した返事",
+        },
+      },
+    ],
+    href: "https://apps.apple.com/ca/app/hibikey/id6756027813",
+    link: "appstore",
   },
   {
     id: "lost-in-japan",
