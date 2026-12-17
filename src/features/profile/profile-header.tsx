@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { BRAND_ICONS } from "./brand-icons";
 import type { Profile } from "./profile";
 
-/** A column at every width: photo, name, then the social links. The photo is larger from lg up. */
+/** A column at every width: photo, name and headline, then the social links. The photo is larger from lg up. */
 export function ProfileHeader({
   profile,
   locale,
@@ -45,7 +45,11 @@ export function ProfileHeader({
             </AvatarFallback>
           )}
         </Avatar>
-        <h1 className={cn("min-w-0 text-[length:calc(22px*var(--phone-zoom))] leading-tight font-medium tracking-[-0.01em] lg:text-xl", nameClassName)}>{profile.name[locale]}</h1>
+        {/* The name keeps its place under the photo: the pinned copy below lg is drawn exactly over it. */}
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <h1 className={cn("min-w-0 text-[length:calc(22px*var(--phone-zoom))] leading-tight font-medium tracking-[-0.01em] lg:text-xl", nameClassName)}>{profile.name[locale]}</h1>
+          <p className="text-[length:calc(15px*var(--phone-zoom))] leading-snug text-muted-foreground lg:text-[15px]">{profile.headline[locale]}</p>
+        </div>
       </div>
 
       <div className="flex items-center justify-between gap-3">

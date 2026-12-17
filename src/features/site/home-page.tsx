@@ -1,9 +1,8 @@
-import { Newspaper, PenLine, Route, Shapes } from "lucide-react";
+import { Newspaper, Route, Shapes } from "lucide-react";
 
 import { AskAi } from "@/features/ai/components/ask-ai";
 import { JsonLd } from "@/features/ai/components/json-ld";
 import { profileJsonLd } from "@/features/ai/json-ld";
-import { InteractiveBio } from "@/features/bio/components/interactive-bio";
 import { LanguageSwitch } from "@/features/i18n/language-switch";
 import { localePath, type Locale } from "@/features/i18n/locale";
 import { MESSAGES } from "@/features/i18n/messages";
@@ -97,8 +96,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         }
         className="col-start-1 row-start-2 min-w-0 pt-[clamp(40px,8vw,96px)] lg:col-start-2 lg:row-start-1 lg:pt-0"
         sections={[
-          // The pen writes the biography; a route for the path of jobs and schools; shapes for things made.
-          { id: "biography", label: t.sections.biography, icon: <PenLine />, content: <InteractiveBio copy={t.bio} /> },
+          // A route for the path of jobs and schools; shapes for things made. The biography is at /bio for now.
           {
             id: "experience",
             label: t.sections.experience,

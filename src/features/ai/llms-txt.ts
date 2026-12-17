@@ -55,7 +55,7 @@ export function buildLlmsTxt(): string {
     "",
     `- [Profile for AI and search](${siteUrl(localePath("en", "/ai"))}): these facts as a web page`,
     `- [日本語のプロフィール](${siteUrl(localePath("ja", "/ai"))}): the same in Japanese`,
-    `- [Home](${siteUrl("/")}): an interactive biography`,
+    `- [Home](${siteUrl("/")}): experience, work and articles`,
     "",
     "## Elsewhere",
     "",

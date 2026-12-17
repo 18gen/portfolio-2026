@@ -9,7 +9,6 @@ export const MESSAGES = {
     profile: { social: "Social links" },
     sections: {
       label: "Sections",
-      biography: "Biography",
       experience: "Experience",
       work: "Work",
       articles: "Articles",
@@ -78,7 +77,6 @@ export const MESSAGES = {
     profile: { social: "SNS" },
     sections: {
       label: "セクション",
-      biography: "自己紹介",
       experience: "経歴",
       work: "制作",
       articles: "記事",

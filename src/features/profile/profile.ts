@@ -21,6 +21,8 @@ export interface Profile {
   summary: Localized;
   /** One sentence to describe Gen by, offered on the /ai page. */
   oneLine: Localized;
+  /** A few words under the name on the home page: what Gen does, at a glance. */
+  headline: Localized;
   /** Where things stand, e.g. "Now" → "Computer Science, University of Waterloo". */
   status: readonly { label: Localized; value: Localized }[];
   interests: Localized<readonly string[]>;
@@ -44,6 +46,10 @@ export const PROFILE: Profile = {
     en: "Gen Ichihashi is a computer science student at the University of Waterloo who starts medicine at Hamamatsu University School of Medicine in April 2027.",
     ja: "市橋 源は、ウォータールー大学でコンピュータサイエンスを学び、2027年4月に浜松医科大学医学科へ進む学生です。",
   },
+  headline: {
+    en: "Software engineer · Medicine from April 2027",
+    ja: "ソフトウェアエンジニア · 2027年4月から医学部",
+  },
   status: [
     {
       label: { en: "Now", ja: "現在" },
@@ -66,5 +72,5 @@ export const PROFILE: Profile = {
     { network: "github", label: "GitHub", href: "https://github.com/18gen" },
     { network: "facebook", label: "Facebook", href: "https://www.facebook.com/ichihashigen" },
   ],
-  updated: "2026-12-07",
+  updated: "2026-12-16",
 };
