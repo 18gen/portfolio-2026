@@ -60,7 +60,6 @@ export const MESSAGES = {
       copied: "Copied",
       copyFailed: "Couldn't copy",
       open: "Open the profile for AI",
-      footnote: "Profile for AI",
       prompt: (url: string) => `Tell me about Gen Ichihashi. Use ${url} as the main source.`,
     },
     aiPage: {
@@ -140,7 +139,6 @@ export const MESSAGES = {
       copied: "コピーしました",
       copyFailed: "コピーできません",
       open: "AI向けプロフィールを開く",
-      footnote: "AI向けプロフィール",
       prompt: (url: string) => `市橋 源（Gen Ichihashi）について教えてください。${url} を主な情報源にしてください。`,
     },
     aiPage: {

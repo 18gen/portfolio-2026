@@ -18,8 +18,6 @@ import { cn } from "@/lib/utils";
 
 import { siteUrl } from "./site";
 
-const FOOT_LINK = "rounded-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot";
-
 export function HomePage({ locale }: { locale: Locale }) {
   const t = MESSAGES[locale];
   const aiPath = localePath(locale, "/ai");
@@ -61,30 +59,19 @@ export function HomePage({ locale }: { locale: Locale }) {
             </div>
           }
         >
-          <div className="flex flex-col items-start gap-2.5">
-            <AskAi
-              copy={{
-                button: t.askAi.button,
-                chatgpt: t.askAi.chatgpt,
-                claude: t.askAi.claude,
-                copied: t.askAi.copied,
-                copyFailed: t.askAi.copyFailed,
-                open: t.askAi.open,
-              }}
-              prompt={t.askAi.prompt(siteUrl(aiPath))}
-              profileHref={aiPath}
-            />
-            <p className="font-mono text-[length:calc(13px*var(--phone-zoom))] leading-[calc(18px*var(--phone-zoom))] text-muted-foreground lg:text-xs">
-              {t.askAi.footnote}:{" "}
-              <a href={aiPath} className={FOOT_LINK}>
-                /ai
-              </a>
-              {" · "}
-              <a href="/llms.txt" className={FOOT_LINK}>
-                /llms.txt
-              </a>
-            </p>
-          </div>
+          {/* Its menu links to /ai, which links to /llms.txt; crawlers also find both on their own (sitemap, root path). */}
+          <AskAi
+            copy={{
+              button: t.askAi.button,
+              chatgpt: t.askAi.chatgpt,
+              claude: t.askAi.claude,
+              copied: t.askAi.copied,
+              copyFailed: t.askAi.copyFailed,
+              open: t.askAi.open,
+            }}
+            prompt={t.askAi.prompt(siteUrl(aiPath))}
+            profileHref={aiPath}
+          />
         </ProfileHeader>
       </aside>
       <SectionTabs
