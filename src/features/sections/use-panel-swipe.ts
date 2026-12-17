@@ -17,7 +17,7 @@ interface Touch {
   moves: { t: number; x: number }[];
   /** False when motion is reduced: the panels stay put and change when the finger lets go. */
   follows: boolean;
-  /** How far apart (px) the panels sit side by side: the window's width, so each comes in from its edge. */
+  /** How far apart (px) the panels sit side by side: the width of what clips them (strideOf). */
   stride: number;
   /** How far (px) the page is scrolled into the panels as the swipe begins. */
   depth: number;
@@ -36,6 +36,16 @@ const LATELY = 100;
  */
 const ownTouch = (target: EventTarget) =>
   target instanceof Element && target.closest(".touch-none, [data-own-swipe]") !== null;
+
+/**
+ * How far apart the panels sit side by side, so each comes in from the edge of what clips them: below lg
+ * the window (the page clips sideways, globals.css); from lg their own box, which clips them in their column
+ * so they never pass over the profile beside it (SectionTabs).
+ */
+function strideOf(box: HTMLElement | null): number {
+  if (box && getComputedStyle(box).overflowX === "clip") return box.getBoundingClientRect().width;
+  return document.documentElement.clientWidth;
+}
 
 /** Takes back what a swipe set on a panel, so its own classes place it again. */
 function handBack(panel: HTMLElement | undefined) {
@@ -56,8 +66,8 @@ function takeHold(panel: HTMLElement, depth: number) {
 
 /**
  * Swiping the panels sideways with a finger, the panels side by side like pages. The open panel follows the
- * finger (a quarter as far past either end), with the next or previous one beside it, a window's width away,
- * shown from its start; onFollow is told how many tabs along they are, so the tab row can follow too. Let go
+ * finger (a quarter as far past either end), with the next or previous one beside it, as far away as what
+ * clips them is wide (the window below lg, their column from lg), shown from its start; onFollow is told how many tabs along they are, so the tab row can follow too. Let go
  * past 30% of the width, or with a quick flick, and both carry on until the new panel is in place while
  * onSwipe is told which tab to show; otherwise they slide back. Either way the rest of the way takes
  * settleTime on SETTLE_EASE, as onLetGo is told first. Up and down stay the browser's (the panels are
@@ -232,7 +242,7 @@ export function usePanelSwipe({
           // A swipe: whatever the last one left moving lands now.
           settle();
           now.follows = !prefersReducedMotion();
-          now.stride = document.documentElement.clientWidth;
+          now.stride = strideOf(panels.current);
           now.depth = Math.max(depth(), 0);
           const panel = panelAt(index);
           if (panel && now.follows) takeHold(panel, 0);

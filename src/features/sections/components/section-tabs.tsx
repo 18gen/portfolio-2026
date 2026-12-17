@@ -35,6 +35,15 @@ const TAB_MOTION = "duration-[var(--tab-time,380ms)] ease-[var(--tab-ease,var(--
 /** Under the stuck tab row, a black band this tall opens above the fade, so the panels keep their distance. */
 const BAND_MAX = 12;
 
+/**
+ * From lg, where the profile is beside the tabs: the panels' box, and the row's, reach half the gap between
+ * the columns out on each side, their contents kept in place by as much padding. The panels clip there
+ * (overflow-x: clip), so one swiped sideways never passes over the profile, while a focus ring or a hover
+ * that reaches a little past them is still whole; and the row's black, its band and its fade cover them that
+ * far out too, as below lg they cover the page's side margins.
+ */
+const WIDE_BLEED = "lg:-mx-[calc(var(--column-gap)/2)] lg:px-[calc(var(--column-gap)/2)]";
+
 /** How far the panels have slid under the tab row: 0 at rest, where they begin one gap below it. */
 function depthUnder(bar: HTMLElement, panels: HTMLElement, gap: number): number {
   return bar.getBoundingClientRect().bottom + gap - panels.getBoundingClientRect().top;
@@ -343,6 +352,7 @@ export function SectionTabs({
           // Below lg as wide as the window, like the name strip, so a panel swiped sideways passes under
           // the row, its band and its fade in the page's side margins too; the tabs keep their place.
           "max-lg:mx-[calc(-1*var(--page-x))] max-lg:px-(--page-x)",
+          WIDE_BLEED,
           // Black above the row too. Below lg, 8px tucked under the name strip: Safari moves the two
           // separately and can leave a hairline between them while scrolling, which this fills (at rest it
           // lies in the empty space above the row). From lg, all the way up to the window's top edge.
@@ -443,7 +453,11 @@ export function SectionTabs({
       </div>
 
       {/* Up and down, and pinching, stay the browser's; sideways moves come to the swipe. */}
-      <div ref={panels} className="grid min-w-0 flex-1 touch-pan-y touch-pinch-zoom" {...swipe.handlers}>
+      <div
+        ref={panels}
+        className={cn("grid min-w-0 flex-1 touch-pan-y touch-pinch-zoom lg:overflow-x-clip", WIDE_BLEED)}
+        {...swipe.handlers}
+      >
         {sections.map((section) => (
           <TabsContent
             key={section.id}

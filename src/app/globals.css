@@ -50,6 +50,8 @@
 
   /* The page's left and right margin below lg; the name strip there reaches past it to the window's edges. */
   --page-x: clamp(24px, 6vw, 96px);
+  /* From lg, between the profile and the tabs; the tabs' panels and row reach half of it out (SectionTabs). */
+  --column-gap: clamp(48px, 6vw, 112px);
   /* How much larger the profile, the name strip and the tab row are shown on a phone (phone-zoom, below). */
   --phone-zoom: 1;
   /* Where things stop as the page scrolls: the profile on wide screens, and the tab row. Below lg the

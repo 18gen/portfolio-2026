@@ -41,7 +41,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         "grid min-h-dvh grid-rows-[auto_1fr]",
         "px-[max(var(--page-x),calc((100%_-_1200px)/2))] pt-[clamp(24px,3vw,40px)] pb-[clamp(24px,2.6vw,36px)]",
         // The profile column: no wider than the résumé button should get, and wide enough for the whole email address.
-        "lg:grid-cols-[clamp(256px,21vw,272px)_minmax(0,1fr)] lg:grid-rows-1 lg:gap-x-[clamp(48px,6vw,112px)] lg:pt-(--page-top)",
+        "lg:grid-cols-[clamp(256px,21vw,272px)_minmax(0,1fr)] lg:grid-rows-1 lg:gap-x-(--column-gap) lg:pt-(--page-top)",
       )}
     >
       <JsonLd data={profileJsonLd(locale)} />
