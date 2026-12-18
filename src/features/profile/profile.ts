@@ -51,11 +51,11 @@ export const PROFILE: Profile = {
   nameKana: "いちはし げん",
   initials: "GI",
   summary: {
-    en: "Gen Ichihashi studies computer science at the University of Waterloo and starts medicine at Hamamatsu University School of Medicine in April 2027, working where medicine, engineering and farming meet.",
-    ja: "市橋 源（いちはし げん）。ウォータールー大学でコンピュータサイエンスを学び、2027年4月から浜松医科大学医学科に進みます。医療・工学・農業が交わるところに取り組んでいます。",
+    en: "Studied computer science at the University of Waterloo. Starting at Hamamatsu University School of Medicine in April 2027.",
+    ja: "カナダ・ウォータールー大学でコンピュータサイエンスを専攻。2027年4月から浜松医科大学医学科へ編入予定。",
   },
   oneLine: {
-    en: "Gen Ichihashi is a computer science student at the University of Waterloo who starts medicine at Hamamatsu University School of Medicine in April 2027.",
+    en: "Gen Ichihashi studied computer science at the University of Waterloo and will begin studying medicine at Hamamatsu University School of Medicine in April 2027.",
     ja: "市橋 源は、ウォータールー大学でコンピュータサイエンスを学び、2027年4月に浜松医科大学医学科へ進む学生です。",
   },
   // Two words: the timeline beside it says where and when.
